@@ -1,0 +1,20 @@
+{
+  "1": {
+    "firstName": "Ihor",
+    "lastName": "Satunin",
+    "username": "Ihor.Satunin",
+    "password": "boeotc21tf",
+    "active": true,
+    "specialization": "Strength",
+    "userId": 1
+  },
+  "2": {
+    "firstName": "Maryna",
+    "lastName": "Osinska",
+    "username": "Maryna.Osinska",
+    "password": "b21osinska",
+    "active": true,
+    "specialization": "Cardio and stretching",
+    "userId": 2
+  }
+}
