@@ -21,8 +21,8 @@ public class TraineeDaoImpl implements TraineeDao {
 
     @Override
     public Trainee save(Trainee trainee) {
-        storage.put(trainee.getUserId(), trainee);
-        log.info("Saved Trainee with ID: {}", trainee.getUserId());
+        //storage.put(trainee.getUserId(), trainee);
+        //log.info("Saved Trainee with ID: {}", trainee.getUserId());
         return trainee;
     }
 

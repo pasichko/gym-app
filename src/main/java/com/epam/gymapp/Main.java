@@ -12,9 +12,6 @@ public class Main {
         context.register(StorageBeanPostProcessor.class);
         context.refresh();
 
-        Facade facade = context.getBean(Facade.class);
-        facade.createTraining();
-
         context.close();
     }
 }

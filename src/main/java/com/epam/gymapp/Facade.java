@@ -1,18 +1,10 @@
 package com.epam.gymapp;
 
-import com.epam.gymapp.entity.Trainee;
-import com.epam.gymapp.entity.Trainer;
-import com.epam.gymapp.entity.Training;
-import com.epam.gymapp.entity.Type;
 import com.epam.gymapp.service.impl.TraineeServiceImpl;
 import com.epam.gymapp.service.impl.TrainerServiceImpl;
 import com.epam.gymapp.service.impl.TrainingServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.time.Duration;
-import java.time.LocalDate;
-import java.util.List;
 
 @Slf4j
 @Component
@@ -30,7 +22,7 @@ public class Facade {
     }
 
     public void createTraining() {
-        log.info("Starting to create trainee");
+        /*log.info("Starting to create trainee");
         Trainee trainee = new Trainee("Max", "Borysov", true, LocalDate.now(), "Kyiv", 5L);
         traineeService.create(trainee);
         log.info("Trainee created: {}", trainee);
@@ -43,6 +35,6 @@ public class Facade {
         trainingService.create(training);
         log.info("Training created: {}", training);
         List<Training> allTrainings = trainingService.selectAll();
-        log.info("All trainings: {}", allTrainings);
+        log.info("All trainings: {}", allTrainings);*/
     }
 }

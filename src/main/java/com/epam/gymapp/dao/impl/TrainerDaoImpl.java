@@ -21,8 +21,8 @@ public class TrainerDaoImpl implements TrainerDao {
 
     @Override
     public Trainer save(Trainer trainer) {
-        storage.put(trainer.getUserId(), trainer);
-        log.info("Saved Trainer with ID: {}", trainer.getUserId());
+        //storage.put(trainer.getUserId(), trainer);
+        //log.info("Saved Trainer with ID: {}", trainer.getUserId());
         return trainer;
     }
 

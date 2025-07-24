@@ -18,8 +18,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 
-public class StorageBeanPostProcessor implements BeanPostProcessor, ApplicationContextAware {
-    private static final Logger log = LoggerFactory.getLogger(StorageBeanPostProcessor.class);
+public class StorageBeanPostProcessor implements BeanPostProcessor {
+    /*private static final Logger log = LoggerFactory.getLogger(StorageBeanPostProcessor.class);
     private final ObjectMapper objectMapper;
     private ApplicationContext applicationContext;
     @Value("${init-data.trainee}")
@@ -87,5 +87,5 @@ public class StorageBeanPostProcessor implements BeanPostProcessor, ApplicationC
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         this.applicationContext = applicationContext;
         log.debug("ApplicationContext has been set for StorageBeanPostProcessor");
-    }
+    }*/
 }

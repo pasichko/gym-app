@@ -8,7 +8,12 @@ import java.util.Optional;
 public interface TraineeService {
     Trainee create(Trainee trainee);
     Trainee update(Long id, Trainee trainee);
-    void delete(Long id);
+    void deleteById(Long id);
+    void deleteByUsername(String username);
     List<Trainee> selectAll();
-    Optional<Trainee> selectById(Long id);
+    Trainee selectById(Long id);
+    Trainee selectByUsername(String username);
+    Trainee changePasswordByUsername(String username, String password);
+    Trainee changeActiveByUsername(String username);
+    void updateTraineeTrainers(String traineeUsername, List<Long> newTrainerIds);
 }
