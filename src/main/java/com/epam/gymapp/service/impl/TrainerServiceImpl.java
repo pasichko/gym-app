@@ -9,14 +9,16 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.*;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TrainerServiceImpl implements TrainerService {
     private final Map<String, Integer> usersWithSerialNumbers;
@@ -24,14 +26,6 @@ public class TrainerServiceImpl implements TrainerService {
 
     @PersistenceContext
     private EntityManager entityManager;
-
-    public TrainerServiceImpl(
-            TrainerRepository trainerRepository,
-            Map<String, Integer> usersWithSerialNumbers
-    ) {
-        this.trainerRepository = trainerRepository;
-        this.usersWithSerialNumbers = usersWithSerialNumbers;
-    }
 
     @Override
     public Trainer create(Trainer trainer) {
@@ -54,15 +48,13 @@ public class TrainerServiceImpl implements TrainerService {
         return saved;
     }
 
+    @Transactional
     @Override
-    public Trainer update(Long id, Trainer trainer) {
-        log.info("Updating trainer with ID {} and data: {}", id, trainer);
+    public Trainer update(Trainer trainer) {
+        log.info("Updating trainer with ID and data: {}", trainer);
 
-        Trainer existing = trainerRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.warn("Trainer with ID {} not found for update", id);
-                    return new EntityNotFoundException("Trainer not found");
-                });
+        Trainer existing = trainerRepository.findById(trainer.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Trainer not found"));
 
         existing.setPassword(trainer.getPassword());
         existing.setActive(trainer.isActive());
@@ -100,6 +92,7 @@ public class TrainerServiceImpl implements TrainerService {
                 });
     }
 
+    @Transactional
     @Override
     public Trainer changePasswordByUsername(String username, String password) {
         log.info("Changing password for trainer '{}'", username);
@@ -116,6 +109,7 @@ public class TrainerServiceImpl implements TrainerService {
         log.info("Trainer with username '{}' deleted", username);
     }
 
+    @Transactional
     @Override
     public Trainer changeActiveByUsername(String username) {
         log.info("Toggling active status for trainer '{}'", username);
@@ -125,6 +119,7 @@ public class TrainerServiceImpl implements TrainerService {
         return trainer;
     }
 
+    @Transactional
     @Override
     public List<Trainer> getNotAssignedTrainersByTraineeUsername(String username) {
         log.info("Fetching trainers not assigned to trainee '{}'", username);

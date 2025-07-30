@@ -3,31 +3,26 @@ package com.epam.gymapp.service.impl;
 import com.epam.gymapp.entity.Trainee;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.exception.UserNotFoundException;
-import com.epam.gymapp.exception.UsernameAndPasswordMatchingException;
 import com.epam.gymapp.repo.TraineeRepository;
 import com.epam.gymapp.repo.TrainerRepository;
 import com.epam.gymapp.service.TraineeService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TraineeServiceImpl implements TraineeService {
     private final Map<String, Integer> usersWithSerialNumbers;
     private final TraineeRepository traineeRepository;
     private final TrainerRepository trainerRepository;
-
-    public TraineeServiceImpl(
-            Map<String, Integer> usersWithSerialNumbers,
-            TraineeRepository traineeRepository,
-            TrainerRepository trainerRepository
-    ) {
-        this.usersWithSerialNumbers = usersWithSerialNumbers;
-        this.traineeRepository = traineeRepository;
-        this.trainerRepository = trainerRepository;
-    }
 
     @Override
     public Trainee create(Trainee trainee) {
@@ -50,16 +45,14 @@ public class TraineeServiceImpl implements TraineeService {
         return saved;
     }
 
+    @Transactional
     @Override
-    public Trainee update(Long id, Trainee trainee) {
-        log.info("Updating trainee with ID {} and username '{}'", id, trainee.getUsername());
+    public Trainee update(Trainee trainee) {
+        log.info("Updating trainee with username '{}'", trainee.getUsername());
 
-        Trainee existing = traineeRepository.findByIdAndUsernameAndPassword(
-                id, trainee.getUsername(), trainee.getPassword()
-        ).orElseThrow(() -> {
-            log.warn("Username and password don't match for ID {}", id);
-            return new UsernameAndPasswordMatchingException("Username and password don't match");
-        });
+        Trainee existing = traineeRepository.findByUsernameAndPassword(
+                trainee.getUsername(), trainee.getPassword()
+        ).get();
 
         existing.setDateOfBirth(trainee.getDateOfBirth());
         existing.setAddress(trainee.getAddress());
@@ -101,6 +94,17 @@ public class TraineeServiceImpl implements TraineeService {
     }
 
     @Override
+    public Trainee selectByIdAndTrainers(Long id) {
+        Trainee trainee = traineeRepository.findById(id)
+                .orElseThrow(() -> {
+                    log.warn("Trainee with ID {} not found", id);
+                    return new UserNotFoundException(id);
+                });
+        trainee.setTrainers(traineeRepository.findAllByUsername(trainee.getUsername()));
+        return trainee;
+    }
+
+    @Override
     public Trainee selectByUsername(String username) {
         log.info("Fetching trainee by username '{}'", username);
         return traineeRepository.findByUsername(username)
@@ -110,6 +114,7 @@ public class TraineeServiceImpl implements TraineeService {
                 });
     }
 
+    @Transactional
     @Override
     public Trainee changePasswordByUsername(String username, String password) {
         log.info("Changing password for username '{}'", username);
@@ -119,6 +124,7 @@ public class TraineeServiceImpl implements TraineeService {
         return trainee;
     }
 
+    @Transactional
     @Override
     public Trainee changeActiveByUsername(String username) {
         log.info("Toggling active status for username '{}'", username);
@@ -128,6 +134,7 @@ public class TraineeServiceImpl implements TraineeService {
         return trainee;
     }
 
+    @Transactional
     @Override
     public void updateTraineeTrainers(String traineeUsername, List<Long> newTrainerIds) {
         log.info("Updating trainers for trainee with username '{}'", traineeUsername);

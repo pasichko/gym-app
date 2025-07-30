@@ -1,6 +1,5 @@
 package com.epam.gymapp.repo;
 
-import com.epam.gymapp.entity.Trainee;
 import com.epam.gymapp.entity.Trainer;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

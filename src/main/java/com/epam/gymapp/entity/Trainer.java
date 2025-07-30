@@ -21,6 +21,7 @@ public class Trainer extends User{
     private TrainingType specialization;
 
     @ManyToMany(mappedBy = "trainers")
+    @ToString.Exclude
     private Set<Trainee> trainees = new HashSet<>();
 
     public Trainer(String firstName,

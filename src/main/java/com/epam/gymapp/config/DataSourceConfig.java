@@ -9,7 +9,6 @@ import javax.sql.DataSource;
 
 @Configuration
 public class DataSourceConfig {
-
     @Value("${spring.datasource.url}")
     private String url;
 
@@ -22,7 +21,7 @@ public class DataSourceConfig {
     @Bean
     public DataSource dataSource() {
         DriverManagerDataSource ds = new DriverManagerDataSource();
-        ds.setDriverClassName("org.h2.Driver");
+        ds.setDriverClassName("org.postgresql.Driver");
         ds.setUrl(url);
         ds.setUsername(username);
         ds.setPassword(password);

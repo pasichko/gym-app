@@ -19,11 +19,11 @@ public class User {
     private Long id;
 
     @NotNull
-    @Column(nullable = false)
+    @Column(name = "first_name", nullable = false)
     private String firstName;
 
     @NotNull
-    @Column(nullable = false)
+    @Column(name = "last_name", nullable = false)
     private String lastName;
 
     @NotNull
@@ -35,7 +35,7 @@ public class User {
     private String password;
 
     @NotNull
-    @Column(nullable = false)
+    @Column(name = "is_active", nullable = false)
     private boolean isActive;
 
     public User(String firstName,

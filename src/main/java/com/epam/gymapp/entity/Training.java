@@ -32,7 +32,7 @@ public class Training {
     @Column(nullable = false)
     private String name;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "type_id")
     private TrainingType trainingType;
 
@@ -43,6 +43,7 @@ public class Training {
     @NotNull
     @Column(nullable = false)
     private Integer duration;
+
 
     public Training(Trainee trainee,
                     Trainer trainer,

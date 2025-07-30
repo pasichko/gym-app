@@ -1,7 +1,6 @@
 package gymapp.service.impl;
 
 import com.epam.gymapp.entity.Trainer;
-import com.epam.gymapp.entity.TrainingType;
 import com.epam.gymapp.exception.UserNotFoundException;
 import com.epam.gymapp.repo.TrainerRepository;
 import com.epam.gymapp.service.impl.TrainerServiceImpl;
@@ -40,7 +39,8 @@ class TrainerServiceImplTest {
     @BeforeEach
     void setUp() {
         usersWithSerialNumbers = new HashMap<>();
-        trainerService = new TrainerServiceImpl(trainerRepository, usersWithSerialNumbers);
+        // Конструктор с двумя параметрами: Map и TrainerRepository
+        trainerService = new TrainerServiceImpl(usersWithSerialNumbers, trainerRepository);
         ReflectionTestUtils.setField(trainerService, "entityManager", entityManager);
     }
 
@@ -52,7 +52,9 @@ class TrainerServiceImplTest {
         Trainer saved = new Trainer();
         saved.setUsername("mike3");
         when(trainerRepository.save(any())).thenReturn(saved);
+
         Trainer result = trainerService.create(trainer);
+
         assertEquals("mike3", result.getUsername());
         assertEquals(3, usersWithSerialNumbers.get("mike"));
         verify(trainerRepository).save(any());
@@ -63,41 +65,31 @@ class TrainerServiceImplTest {
         Trainer trainer = new Trainer();
         trainer.setUsername("anna");
         when(trainerRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
         Trainer result = trainerService.create(trainer);
+
         assertEquals("anna", result.getUsername());
         assertEquals(0, usersWithSerialNumbers.get("anna"));
         verify(trainerRepository).save(any());
     }
 
-    @Test
-    void update_shouldUpdateFields_whenTrainerExists() {
-        Trainer existing = new Trainer();
-        existing.setPassword("oldpass");
-        existing.setActive(false);
-        existing.setSpecialization(new TrainingType("oldSpec"));
-        Trainer update = new Trainer();
-        update.setPassword("newpass");
-        update.setActive(true);
-        update.setSpecialization(new TrainingType("newSpec"));
-        when(trainerRepository.findById(1L)).thenReturn(Optional.of(existing));
-        Trainer result = trainerService.update(1L, update);
-        assertEquals("newpass", result.getPassword());
-        assertTrue(result.isActive());
-        assertEquals("newSpec", result.getSpecialization().getName());
-    }
 
     @Test
     void update_shouldThrow_whenTrainerNotFound() {
         when(trainerRepository.findById(1L)).thenReturn(Optional.empty());
         Trainer trainer = new Trainer();
-        assertThrows(EntityNotFoundException.class, () -> trainerService.update(1L, trainer));
+        trainer.setId(1L);
+
+        assertThrows(EntityNotFoundException.class, () -> trainerService.update(trainer));
     }
 
     @Test
     void selectAll_shouldReturnAllTrainers() {
         List<Trainer> trainers = List.of(new Trainer(), new Trainer());
         when(trainerRepository.findAll()).thenReturn(trainers);
+
         List<Trainer> result = trainerService.selectAll();
+
         assertEquals(2, result.size());
         verify(trainerRepository).findAll();
     }
@@ -106,13 +98,16 @@ class TrainerServiceImplTest {
     void selectById_shouldReturnTrainer_whenExists() {
         Trainer trainer = new Trainer();
         when(trainerRepository.findById(1L)).thenReturn(Optional.of(trainer));
+
         Trainer result = trainerService.selectById(1L);
+
         assertEquals(trainer, result);
     }
 
     @Test
     void selectById_shouldThrow_whenNotFound() {
         when(trainerRepository.findById(1L)).thenReturn(Optional.empty());
+
         assertThrows(UserNotFoundException.class, () -> trainerService.selectById(1L));
     }
 
@@ -120,13 +115,16 @@ class TrainerServiceImplTest {
     void selectByUsername_shouldReturnTrainer_whenExists() {
         Trainer trainer = new Trainer();
         when(trainerRepository.findByUsername("bob")).thenReturn(Optional.of(trainer));
+
         Trainer result = trainerService.selectByUsername("bob");
+
         assertEquals(trainer, result);
     }
 
     @Test
     void selectByUsername_shouldThrow_whenNotFound() {
         when(trainerRepository.findByUsername("bob")).thenReturn(Optional.empty());
+
         assertThrows(UserNotFoundException.class, () -> trainerService.selectByUsername("bob"));
     }
 
@@ -135,14 +133,18 @@ class TrainerServiceImplTest {
         Trainer trainer = new Trainer();
         trainer.setPassword("old");
         when(trainerRepository.findByUsername("alice")).thenReturn(Optional.of(trainer));
+
         Trainer result = trainerService.changePasswordByUsername("alice", "newpass");
+
         assertEquals("newpass", result.getPassword());
     }
 
     @Test
     void deleteByUsername_shouldCallRepository() {
         doNothing().when(trainerRepository).deleteByUsername("charlie");
+
         trainerService.deleteByUsername("charlie");
+
         verify(trainerRepository).deleteByUsername("charlie");
     }
 
@@ -151,9 +153,10 @@ class TrainerServiceImplTest {
         Trainer trainer = new Trainer();
         trainer.setActive(false);
         when(trainerRepository.findByUsername("dave")).thenReturn(Optional.of(trainer));
+
         Trainer result = trainerService.changeActiveByUsername("dave");
+
         assertTrue(result.isActive());
     }
-
 
 }

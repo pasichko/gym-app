@@ -1,40 +1,27 @@
 package com.epam.gymapp;
 
-import com.epam.gymapp.service.impl.TraineeServiceImpl;
-import com.epam.gymapp.service.impl.TrainerServiceImpl;
-import com.epam.gymapp.service.impl.TrainingServiceImpl;
+import com.epam.gymapp.entity.*;
+import com.epam.gymapp.service.TrainingService;
+import com.epam.gymapp.service.TrainingTypeService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+
+@RequiredArgsConstructor
 @Slf4j
-@Component
 public class Facade {
-    private final TraineeServiceImpl traineeService;
-    private final TrainerServiceImpl trainerService;
-    private final TrainingServiceImpl trainingService;
-
-    public Facade(TraineeServiceImpl traineeService,
-                  TrainerServiceImpl trainerService,
-                  TrainingServiceImpl trainingService) {
-        this.traineeService = traineeService;
-        this.trainerService = trainerService;
-        this.trainingService = trainingService;
-    }
+    private final TrainingService trainingService;
+    private final TrainingTypeService trainingTypeService;
 
     public void createTraining() {
-        /*log.info("Starting to create trainee");
-        Trainee trainee = new Trainee("Max", "Borysov", true, LocalDate.now(), "Kyiv", 5L);
-        traineeService.create(trainee);
-        log.info("Trainee created: {}", trainee);
-        log.info("Starting to create trainer");
-        Trainer trainer = new Trainer("Serhii", "Shapoval", true, "Powerlifting", 3L);
-        trainerService.create(trainer);
-        log.info("Trainer created: {}", trainer);
-        log.info("Starting to create training");
-        Training training = new Training(trainee, trainer, "Morning training", Type.STRETCHING, LocalDate.now(), Duration.ofDays(1));
+        TrainingType yoga = trainingTypeService.selectByName(Type.YOGA);
+        TrainingType crossfit = trainingTypeService.selectByName(Type.CROSSFIT);
+
+        Trainee trainee = new Trainee("Max", "Borysov", true, LocalDate.now(), "Kyiv");
+        Trainer trainer = new Trainer("Serhii", "Shapoval", true, crossfit);
+
+        Training training = new Training(trainee, trainer, "Morning training", yoga, LocalDate.now(), 60);
         trainingService.create(training);
-        log.info("Training created: {}", training);
-        List<Training> allTrainings = trainingService.selectAll();
-        log.info("All trainings: {}", allTrainings);*/
     }
 }

@@ -17,10 +17,7 @@ import java.util.Set;
 @NoArgsConstructor
 @ToString
 public class Trainee extends User{
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
+    @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;
 
     private String address;
@@ -29,6 +26,7 @@ public class Trainee extends User{
     private Set<Training> trainings;
 
     @ManyToMany
+    @ToString.Exclude
     @JoinTable(
             name = "trainees_trainers",
             joinColumns = @JoinColumn(name = "trainee_id"),
@@ -44,5 +42,10 @@ public class Trainee extends User{
         super(firstName, lastName, isActive);
         this.dateOfBirth = dateOfBirth;
         this.address = address;
+    }
+
+    public void addTrainer(Trainer trainer) {
+        trainers.add(trainer);
+        trainer.getTrainees().add(this);
     }
 }
