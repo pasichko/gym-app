@@ -1,35 +1,60 @@
 package com.epam.gymapp.entity;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.time.Duration;
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "trainings")
 @Getter
 @Setter
 @NoArgsConstructor
 @ToString
 public class Training {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "trainee_id")
     private Trainee trainee;
+
+    @ManyToOne
+    @JoinColumn(name = "trainer_id")
     private Trainer trainer;
+
+    @NotNull
+    @Column(nullable = false)
     private String name;
-    private Type type;
+
+    @ManyToOne
+    @JoinColumn(name = "type_id")
+    private TrainingType trainingType;
+
+    @NotNull
+    @Column(nullable = false)
     private LocalDate date;
-    private Duration duration;
+
+    @NotNull
+    @Column(nullable = false)
+    private Integer duration;
+
 
     public Training(Trainee trainee,
                     Trainer trainer,
                     String name,
-                    Type type,
+                    TrainingType trainingType,
                     LocalDate date,
-                    Duration duration) {
+                    Integer duration) {
         this.trainee = trainee;
         this.trainer = trainer;
         this.name = name;
-        this.type = type;
+        this.trainingType = trainingType;
         this.date = date;
         this.duration = duration;
     }

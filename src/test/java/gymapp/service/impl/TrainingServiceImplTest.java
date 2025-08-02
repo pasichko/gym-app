@@ -1,61 +1,113 @@
 package gymapp.service.impl;
 
-import com.epam.gymapp.dao.impl.TrainingDaoImpl;
+import com.epam.gymapp.dto.TrainingDto;
 import com.epam.gymapp.entity.Trainee;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.entity.Training;
-import com.epam.gymapp.entity.Type;
+import com.epam.gymapp.repo.TraineeRepository;
+import com.epam.gymapp.repo.TrainerRepository;
+import com.epam.gymapp.repo.TrainingRepository;
 import com.epam.gymapp.service.impl.TrainingServiceImpl;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.time.Duration;
-import java.time.LocalDate;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class TrainingServiceImplTest {
+
     @Mock
-    private TrainingDaoImpl trainingDao;
+    private TrainingRepository trainingRepository;
+
+    @Mock
+    private TraineeRepository traineeRepository;
+
+    @Mock
+    private TrainerRepository trainerRepository;
+
+    @Mock
+    private EntityManager entityManager;
+
+    @Mock
+    private CriteriaBuilder criteriaBuilder;
+
+    @Mock
+    private CriteriaQuery<Training> criteriaQuery;
+
+    @Mock
+    private Root<Training> root;
+
+    @Mock
+    private TypedQuery<Training> typedQuery;
+
     private TrainingServiceImpl trainingService;
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
-        trainingService = new TrainingServiceImpl();
-        ReflectionTestUtils.setField(trainingService, "trainingDaoImpl", trainingDao);
+        trainingService = new TrainingServiceImpl(trainingRepository, traineeRepository, trainerRepository);
+        ReflectionTestUtils.setField(trainingService, "entityManager", entityManager);
     }
 
     @Test
-    void testCreate() {
-        Trainee trainee = new Trainee("Max", "Borysov", true, LocalDate.of(1990,1,1), "Kyiv", 1L);
-        Trainer trainer = new Trainer("Serhii", "Shapoval", true, "Powerlifting", 2L);
-        Training training = new Training(trainee, trainer, "Morning training", Type.STRETCHING, LocalDate.now(), Duration.ofHours(1));
-        when(trainingDao.save(training)).thenReturn(training);
+    void create_shouldSaveTraining_andSaveTraineeAndTrainer() {
+        Training training = new Training();
+        Trainee trainee = new Trainee();
+        Trainer trainer = new Trainer();
+
+        training.setTrainee(trainee);
+        training.setTrainer(trainer);
+
+        when(traineeRepository.save(trainee)).thenReturn(trainee);
+        when(trainerRepository.save(trainer)).thenReturn(trainer);
+        when(trainingRepository.save(training)).thenReturn(training);
+
         Training result = trainingService.create(training);
+
         assertEquals(training, result);
-        verify(trainingDao).save(training);
+        verify(traineeRepository).save(trainee);
+        verify(trainerRepository).save(trainer);
+        verify(trainingRepository).save(training);
+        assertTrue(trainee.getTrainers().contains(trainer));
     }
 
     @Test
-    void testSelectAll() {
-        Trainee trainee = new Trainee("Max", "Borysov", true, LocalDate.of(1990,1,1), "Kyiv", 1L);
-        Trainer trainer = new Trainer("Serhii", "Shapoval", true, "Powerlifting", 2L);
-        Training training1 = new Training(trainee, trainer, "Morning training", Type.STRETCHING, LocalDate.now(), Duration.ofHours(1));
-        Training training2 = new Training(trainee, trainer, "Evening training", Type.CARDIO, LocalDate.now(), Duration.ofHours(2));
-        List<Training> trainings = List.of(training1, training2);
-        when(trainingDao.findAll()).thenReturn(trainings);
+    void selectAll_shouldReturnAllTrainings() {
+        List<Training> trainings = List.of(new Training(), new Training());
+        when(trainingRepository.findAll()).thenReturn(trainings);
+
         List<Training> result = trainingService.selectAll();
+
         assertEquals(2, result.size());
-        assertTrue(result.contains(training1));
-        assertTrue(result.contains(training2));
-        verify(trainingDao).findAll();
+        verify(trainingRepository).findAll();
+    }
+
+    @Test
+    void getTraineeTrainingListByUsernameAndCriteria_shouldThrowException_whenCriteriaBuilderFails() {
+        when(entityManager.getCriteriaBuilder()).thenThrow(new UnsupportedOperationException());
+        TrainingDto filter = new TrainingDto();
+
+        assertThrows(UnsupportedOperationException.class, () ->
+                trainingService.getTraineeTrainingListByUsernameAndCriteria("user", filter));
+    }
+
+    @Test
+    void getTrainerTrainingListByUsernameAndCriteria_shouldThrowException_whenCriteriaBuilderFails() {
+        when(entityManager.getCriteriaBuilder()).thenThrow(new UnsupportedOperationException());
+        TrainingDto filter = new TrainingDto();
+
+        assertThrows(UnsupportedOperationException.class, () ->
+                trainingService.getTrainerTrainingListByUsernameAndCriteria("trainer", filter));
     }
 }
