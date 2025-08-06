@@ -1,14 +1,15 @@
 INSERT INTO users (first_name, last_name, username, password, is_active) VALUES
- ('Alice', 'Smith', 'alice.smith', 'pass1', true),
- ('Bob', 'Johnson', 'bob.johnson', 'pass2', true),
- ('Charlie', 'Lee', 'charlie.lee', 'pass3', true),
- ('Diana', 'Miller', 'diana.miller', 'pass4', true),
- ('Ethan', 'Brown', 'ethan.brown', 'pass5', false),
- ('Fiona', 'Davis', 'fiona.davis', 'pass6', true),
- ('George', 'Wilson', 'george.wilson', 'pass7', true),
- ('Hannah', 'Moore', 'hannah.moore', 'pass8', true),
- ('Ian', 'Taylor', 'ian.taylor', 'pass9', true),
- ('Julia', 'Anderson', 'julia.anderson', 'pass10', true);
+('Alice', 'Smith', 'Alice.Smith', 'pass1', true),
+('Bob', 'Johnson', 'Bob.Johnson', 'pass2', true),
+('Charlie', 'Lee', 'Charlie.Lee', 'pass3', true),
+('Diana', 'Miller', 'Diana.Miller', 'pass4', true),
+('Ethan', 'Brown', 'Ethan.Brown', 'pass5', false),
+('Fiona', 'Davis', 'Fiona.Davis', 'pass6', true),
+('George', 'Wilson', 'George.Wilson', 'pass7', true),
+('Hannah', 'Moore', 'Hannah.Moore', 'pass8', true),
+('Ian', 'Taylor', 'Ian.Taylor', 'pass9', true),
+('Julia', 'Anderson', 'Julia.Anderson', 'pass10', true);
+
 
 INSERT INTO training_type (name) VALUES
                      ('YOGA'),

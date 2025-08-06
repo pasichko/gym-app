@@ -1,12 +1,15 @@
 package com.epam.gymapp.service;
 
+import com.epam.gymapp.dto.rest.RegistrationTrainerRequestDto;
+import com.epam.gymapp.dto.rest.TrainerProfileRequestDto;
+import com.epam.gymapp.dto.rest.TrainerProfileResponseDto;
 import com.epam.gymapp.entity.Trainer;
 
 import java.util.List;
 
 public interface TrainerService {
-    Trainer create(Trainer trainer);
-    Trainer update(Trainer trainer);
+    Trainer create(RegistrationTrainerRequestDto dto);
+    Trainer update(String username, TrainerProfileRequestDto dto);
     List<Trainer> selectAll();
     Trainer selectById(Long id);
     Trainer selectByUsername(String username);

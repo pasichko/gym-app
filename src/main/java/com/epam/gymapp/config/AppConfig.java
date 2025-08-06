@@ -1,6 +1,7 @@
 package com.epam.gymapp.config;
 
 import jakarta.persistence.EntityManagerFactory;
+import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -14,6 +15,7 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
 import javax.sql.DataSource;
 import java.util.HashMap;
@@ -21,11 +23,16 @@ import java.util.Map;
 import java.util.Properties;
 
 @Configuration
+@EnableWebMvc
 @EnableTransactionManagement
 @ComponentScan(basePackages = "com.epam.gymapp")
 @PropertySource("classpath:application.properties")
 @EnableJpaRepositories(basePackages = "com.epam.gymapp.repo")
 public class AppConfig {
+    public AppConfig() {
+        System.out.println(">>> AppConfig initialized");
+    }
+
     @Bean
     public DataSourceInitializer dataSourceInitializer(DataSource dataSource) {
         ResourceDatabasePopulator resourceDatabasePopulator = new ResourceDatabasePopulator();
@@ -39,8 +46,20 @@ public class AppConfig {
 
     @Bean
     Map<String, Integer> usersWithSerialNumbers() {
-        return new HashMap<>();
+        Map<String, Integer> map = new HashMap<>();
+        map.put("Alice.Smith", 0);
+        map.put("Bob.Johnson", 0);
+        map.put("Charlie.Lee", 0);
+        map.put("Diana.Miller", 0);
+        map.put("Ethan.Brown", 0);
+        map.put("Fiona.Davis", 0);
+        map.put("George.Wilson", 0);
+        map.put("Hannah.Moore", 0);
+        map.put("Ian.Taylor", 0);
+        map.put("Julia.Anderson", 0);
+        return map;
     }
+
 
     @Bean
     public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource) {
@@ -59,5 +78,10 @@ public class AppConfig {
     @Bean
     public PlatformTransactionManager transactionManager(EntityManagerFactory emf) {
         return new JpaTransactionManager(emf);
+    }
+
+    @Bean
+    public ModelMapper modelMapper() {
+        return new ModelMapper();
     }
 }

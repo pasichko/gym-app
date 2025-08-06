@@ -22,6 +22,6 @@ public class Facade {
         Trainer trainer = new Trainer("Serhii", "Shapoval", true, crossfit);
 
         Training training = new Training(trainee, trainer, "Morning training", yoga, LocalDate.now(), 60);
-        trainingService.create(training);
+        //trainingService.create(training);
     }
 }

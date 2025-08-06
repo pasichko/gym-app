@@ -1,9 +1,12 @@
 package com.epam.gymapp.service.impl;
 
 import com.epam.gymapp.dto.TrainingDto;
+import com.epam.gymapp.dto.rest.TrainingRequestDto;
 import com.epam.gymapp.entity.Trainee;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.entity.Training;
+import com.epam.gymapp.exception.UserNotFoundException;
+import com.epam.gymapp.mapper.TraineeMapper;
 import com.epam.gymapp.repo.TraineeRepository;
 import com.epam.gymapp.repo.TrainerRepository;
 import com.epam.gymapp.repo.TrainingRepository;
@@ -19,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,22 +39,38 @@ public class TrainingServiceImpl implements TrainingService {
 
     @Transactional
     @Override
-    public Training create(Training training) {
-        log.info("Creating training: {}", training);
-        Trainee trainee = training.getTrainee();
-        Trainer trainer = training.getTrainer();
+    public Training create(TrainingRequestDto dto) {
+        log.info("Creating training with request: {}", dto);
 
-        log.debug("Saving trainee: {}", trainee);
-        traineeRepository.save(trainee);
+        Trainee trainee = traineeRepository
+                .findByUsername(dto.getTraineeUsername())
+                .orElseThrow(() -> {
+                    log.warn("Trainee with username {} not found", dto.getTraineeUsername());
+                    return new UserNotFoundException(dto.getTraineeUsername());
+                });
 
-        log.debug("Saving trainer: {}", trainer);
-        trainerRepository.save(trainer);
+        Trainer trainer = trainerRepository
+                .findByUsername(dto.getTrainerUsername())
+                .orElseThrow(() -> {
+                    log.warn("Trainer with username {} not found", dto.getTrainerUsername());
+                    return new UserNotFoundException(dto.getTrainerUsername());
+                });
 
-        log.debug("Adding trainer to trainee");
         trainee.addTrainer(trainer);
+        log.debug("Added trainer {} to trainee {}", trainer.getUsername(), trainee.getUsername());
+
+        Training training = new Training(
+                trainee,
+                trainer,
+                dto.getName(),
+                trainer.getSpecialization(),
+                LocalDate.parse(dto.getDate(), TraineeMapper.formatter),
+                dto.getDuration()
+        );
 
         Training savedTraining = trainingRepository.save(training);
-        log.info("Training created successfully: {}", savedTraining);
+        log.info("Training created: {}", savedTraining);
+
         return savedTraining;
     }
 
@@ -58,14 +78,14 @@ public class TrainingServiceImpl implements TrainingService {
     public List<Training> selectAll() {
         log.info("Fetching all trainings");
         List<Training> trainings = trainingRepository.findAll();
-        log.info("Fetched {} trainings", trainings.size());
+        log.debug("Found {} trainings", trainings.size());
         return trainings;
     }
 
     @Transactional
     @Override
     public List<Training> getTraineeTrainingListByUsernameAndCriteria(String username, TrainingDto filter) {
-        log.info("Fetching trainings for trainee '{}' with filter: {}", username, filter);
+        log.info("Fetching trainee trainings for username {} with filter {}", username, filter);
 
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Training> cq = cb.createQuery(Training.class);
@@ -73,36 +93,31 @@ public class TrainingServiceImpl implements TrainingService {
 
         List<Predicate> predicates = new ArrayList<>();
         predicates.add(cb.equal(trainingRoot.get("trainee").get("username"), username));
-        log.debug("Added predicate: trainee username equals {}", username);
 
         if (filter.getFromDate() != null) {
             predicates.add(cb.greaterThanOrEqualTo(trainingRoot.get("date"), filter.getFromDate()));
-            log.debug("Added predicate: date >= {}", filter.getFromDate());
         }
         if (filter.getToDate() != null) {
             predicates.add(cb.lessThanOrEqualTo(trainingRoot.get("date"), filter.getToDate()));
-            log.debug("Added predicate: date <= {}", filter.getToDate());
         }
         if (filter.getTrainerName() != null) {
             predicates.add(cb.equal(trainingRoot.get("trainer").get("name"), filter.getTrainerName()));
-            log.debug("Added predicate: trainer name equals {}", filter.getTrainerName());
         }
         if (filter.getTrainingTypeName() != null) {
             predicates.add(cb.equal(trainingRoot.get("trainingType").get("name"), filter.getTrainingTypeName()));
-            log.debug("Added predicate: training type name equals {}", filter.getTrainingTypeName());
         }
 
         cq.where(predicates.toArray(new Predicate[0]));
         List<Training> result = entityManager.createQuery(cq).getResultList();
-        log.info("Found {} trainings for trainee '{}'", result.size(), username);
 
+        log.info("Found {} trainings for trainee {}", result.size(), username);
         return result;
     }
 
     @Transactional
     @Override
     public List<Training> getTrainerTrainingListByUsernameAndCriteria(String username, TrainingDto filter) {
-        log.info("Fetching trainings for trainer '{}' with filter: {}", username, filter);
+        log.info("Fetching trainer trainings for username {} with filter {}", username, filter);
 
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Training> cq = cb.createQuery(Training.class);
@@ -110,25 +125,21 @@ public class TrainingServiceImpl implements TrainingService {
 
         List<Predicate> predicates = new ArrayList<>();
         predicates.add(cb.equal(trainingRoot.get("trainer").get("username"), username));
-        log.debug("Added predicate: trainer username equals {}", username);
 
         if (filter.getFromDate() != null) {
             predicates.add(cb.greaterThanOrEqualTo(trainingRoot.get("date"), filter.getFromDate()));
-            log.debug("Added predicate: date >= {}", filter.getFromDate());
         }
         if (filter.getToDate() != null) {
             predicates.add(cb.lessThanOrEqualTo(trainingRoot.get("date"), filter.getToDate()));
-            log.debug("Added predicate: date <= {}", filter.getToDate());
         }
         if (filter.getTraineeName() != null) {
             predicates.add(cb.equal(trainingRoot.get("trainee").get("name"), filter.getTraineeName()));
-            log.debug("Added predicate: trainee name equals {}", filter.getTraineeName());
         }
 
         cq.where(predicates.toArray(new Predicate[0]));
         List<Training> result = entityManager.createQuery(cq).getResultList();
-        log.info("Found {} trainings for trainer '{}'", result.size(), username);
 
+        log.info("Found {} trainings for trainer {}", result.size(), username);
         return result;
     }
 }

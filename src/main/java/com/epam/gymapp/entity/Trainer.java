@@ -20,7 +20,7 @@ public class Trainer extends User{
     @JoinColumn(name = "type_id")
     private TrainingType specialization;
 
-    @ManyToMany(mappedBy = "trainers")
+    @ManyToMany(mappedBy = "trainers", fetch = FetchType.EAGER)
     @ToString.Exclude
     private Set<Trainee> trainees = new HashSet<>();
 

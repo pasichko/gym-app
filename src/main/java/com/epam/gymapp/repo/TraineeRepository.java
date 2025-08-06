@@ -12,6 +12,5 @@ import java.util.Set;
 public interface TraineeRepository extends JpaRepository<Trainee, Long> {
     Optional<Trainee> findByUsername(String username);
     void deleteByUsername(String username);
-    Optional<Trainee> findByUsernameAndPassword(String username, String password);
     Set<Trainer> findAllByUsername(String username);
 }

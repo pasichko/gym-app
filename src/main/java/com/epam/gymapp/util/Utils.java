@@ -15,4 +15,8 @@ public class Utils {
         }
         return password.toString();
     }
+
+    public static String createUsername(String firstName, String lastName) {
+        return firstName + "." + lastName;
+    }
 }

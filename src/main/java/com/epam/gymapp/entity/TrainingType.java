@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.List;
 @Table(name = "training_type")
 @NoArgsConstructor
 @Getter
+@Setter
 public class TrainingType {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
