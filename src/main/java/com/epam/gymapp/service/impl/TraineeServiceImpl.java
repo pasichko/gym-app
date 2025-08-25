@@ -1,20 +1,28 @@
 package com.epam.gymapp.service.impl;
 
+import com.epam.gymapp.dto.rest.RegistrationTraineeRequestDto;
+import com.epam.gymapp.dto.rest.TraineeProfileRequestDto;
 import com.epam.gymapp.entity.Trainee;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.exception.UserNotFoundException;
 import com.epam.gymapp.repo.TraineeRepository;
 import com.epam.gymapp.repo.TrainerRepository;
 import com.epam.gymapp.service.TraineeService;
+import com.epam.gymapp.util.Utils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+
+import static com.epam.gymapp.mapper.TraineeMapper.formatter;
+
 
 @Slf4j
 @RequiredArgsConstructor
@@ -25,91 +33,93 @@ public class TraineeServiceImpl implements TraineeService {
     private final TrainerRepository trainerRepository;
 
     @Override
-    public Trainee create(Trainee trainee) {
-        final String username = trainee.getUsername();
-        log.info("Attempting to create trainee with username '{}'", username);
+    public Trainee create(RegistrationTraineeRequestDto dto) {
+        log.info("Creating new Trainee with data: {}", dto);
+
+        final String baseUsername = Utils.createUsername(dto.getFirstName(), dto.getLastName());
+        String username = baseUsername;
 
         if (usersWithSerialNumbers.containsKey(username)) {
             int serial = usersWithSerialNumbers.get(username) + 1;
             usersWithSerialNumbers.put(username, serial);
-            String newUsername = username + serial;
-            trainee.setUsername(newUsername);
-            log.info("Username '{}' already exists. Assigned new username: '{}'", username, newUsername);
+            username = baseUsername + serial;
+            log.debug("Username exists, new generated username: {}", username);
         } else {
             usersWithSerialNumbers.put(username, 0);
-            log.info("Username '{}' is new. Registered with serial 0.", username);
+            log.debug("Username is unique, assigned: {}", username);
+        }
+
+        Trainee trainee = new Trainee();
+        trainee.setUsername(username);
+        trainee.setFirstName(dto.getFirstName());
+        trainee.setLastName(dto.getLastName());
+        trainee.setAddress(dto.getAddress());
+        trainee.setPassword(Utils.generatePassword());
+
+        if (dto.getDateOfBirth() != null) {
+            trainee.setDateOfBirth(LocalDate.parse(dto.getDateOfBirth(), formatter));
         }
 
         Trainee saved = traineeRepository.save(trainee);
-        log.info("Trainee created successfully: {}", saved);
+        log.info("Saved new Trainee: {}", saved.getUsername());
         return saved;
     }
 
     @Transactional
     @Override
-    public Trainee update(Trainee trainee) {
-        log.info("Updating trainee with username '{}'", trainee.getUsername());
+    public Trainee update(String username, TraineeProfileRequestDto dto) {
+        log.info("Updating Trainee with username: {}", username);
+        Trainee existing = traineeRepository.findByUsername(username)
+                .orElseThrow(() -> {
+                    log.error("Trainee not found for username: {}", username);
+                    return new UserNotFoundException(username);
+                });
 
-        Trainee existing = traineeRepository.findByUsernameAndPassword(
-                trainee.getUsername(), trainee.getPassword()
-        ).get();
+        if (existing.getFirstName().equals(dto.getFirstName())
+                && existing.getLastName().equals(dto.getLastName())) {
+            log.debug("First and last name unchanged, keeping username: {}", existing.getUsername());
+        } else {
+            String newUsername = Utils.createUsername(dto.getFirstName(), dto.getLastName());
+            if (usersWithSerialNumbers.containsKey(newUsername)) {
+                int serial = usersWithSerialNumbers.get(newUsername) + 1;
+                usersWithSerialNumbers.put(newUsername, serial);
+                newUsername = newUsername + serial;
+            } else {
+                usersWithSerialNumbers.put(newUsername, 0);
+            }
+            existing.setUsername(newUsername);
+            log.debug("Username changed to: {}", newUsername);
+        }
 
-        existing.setDateOfBirth(trainee.getDateOfBirth());
-        existing.setAddress(trainee.getAddress());
+        existing.setFirstName(dto.getFirstName());
+        existing.setLastName(dto.getLastName());
+        existing.setDateOfBirth(LocalDate.parse(dto.getDateOfBirth(), formatter));
+        existing.setAddress(dto.getAddress());
+        existing.setActive(dto.getIsActive());
 
-        log.info("Trainee updated: {}", existing);
+        log.info("Trainee updated: {}", existing.getUsername());
         return existing;
     }
 
-    @Override
-    public void deleteById(Long id) {
-        log.info("Deleting trainee by ID {}", id);
-        traineeRepository.deleteById(id);
-        log.info("Trainee with ID {} deleted", id);
-    }
-
+    @Transactional
     @Override
     public void deleteByUsername(String username) {
-        log.info("Deleting trainee by username '{}'", username);
-        traineeRepository.deleteByUsername(username);
-        log.info("Trainee with username '{}' deleted", username);
-    }
-
-    @Override
-    public List<Trainee> selectAll() {
-        log.info("Fetching all trainees");
-        List<Trainee> trainees = traineeRepository.findAll();
-        log.info("Fetched {} trainees", trainees.size());
-        return trainees;
-    }
-
-    @Override
-    public Trainee selectById(Long id) {
-        log.info("Fetching trainee by ID {}", id);
-        return traineeRepository.findById(id)
+        log.info("Deleting Trainee by username: {}", username);
+        Trainee trainee = traineeRepository.findByUsername(username)
                 .orElseThrow(() -> {
-                    log.warn("Trainee with ID {} not found", id);
-                    return new UserNotFoundException(id);
+                    log.error("Trainee not found for deletion: {}", username);
+                    return new UserNotFoundException(username);
                 });
-    }
-
-    @Override
-    public Trainee selectByIdAndTrainers(Long id) {
-        Trainee trainee = traineeRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.warn("Trainee with ID {} not found", id);
-                    return new UserNotFoundException(id);
-                });
-        trainee.setTrainers(traineeRepository.findAllByUsername(trainee.getUsername()));
-        return trainee;
+        traineeRepository.delete(trainee);
+        log.info("Deleted Trainee: {}", username);
     }
 
     @Override
     public Trainee selectByUsername(String username) {
-        log.info("Fetching trainee by username '{}'", username);
+        log.info("Selecting Trainee by username: {}", username);
         return traineeRepository.findByUsername(username)
                 .orElseThrow(() -> {
-                    log.warn("Trainee with username '{}' not found", username);
+                    log.error("Trainee not found by username: {}", username);
                     return new UserNotFoundException(username);
                 });
     }
@@ -117,38 +127,51 @@ public class TraineeServiceImpl implements TraineeService {
     @Transactional
     @Override
     public Trainee changePasswordByUsername(String username, String password) {
-        log.info("Changing password for username '{}'", username);
+        log.info("Changing password for Trainee: {}", username);
         Trainee trainee = selectByUsername(username);
         trainee.setPassword(password);
-        log.info("Password changed for username '{}'", username);
+        log.debug("Password updated for {}", username);
         return trainee;
     }
 
     @Transactional
     @Override
-    public Trainee changeActiveByUsername(String username) {
-        log.info("Toggling active status for username '{}'", username);
+    public Trainee changeActiveByUsername(String username, Boolean isActive) {
+        log.info("Changing active status for {} to {}", username, isActive);
         Trainee trainee = selectByUsername(username);
-        trainee.setActive(!trainee.isActive());
-        log.info("Active status changed to {} for username '{}'", trainee.isActive(), username);
+        trainee.setActive(isActive);
         return trainee;
     }
 
     @Transactional
     @Override
-    public void updateTraineeTrainers(String traineeUsername, List<Long> newTrainerIds) {
-        log.info("Updating trainers for trainee with username '{}'", traineeUsername);
+    public List<Trainer> updateTraineeTrainers(String traineeUsername, List<String> newTrainerUsernames) {
+        log.info("Updating trainers for Trainee: {}, new trainers: {}", traineeUsername, newTrainerUsernames);
 
         Trainee trainee = traineeRepository.findByUsername(traineeUsername)
                 .orElseThrow(() -> {
-                    log.warn("Trainee with username '{}' not found", traineeUsername);
+                    log.error("Trainee not found when updating trainers: {}", traineeUsername);
                     return new UserNotFoundException(traineeUsername);
                 });
 
-        Set<Trainer> newTrainers = new HashSet<>(trainerRepository.findAllById(newTrainerIds));
-        trainee.setTrainers(newTrainers);
+        List<Trainer> newTrainers = trainerRepository.findByUsernameIn(newTrainerUsernames);
+        if (newTrainers.size() != newTrainerUsernames.size()) {
+            Set<String> foundUsernames = newTrainers.stream().map(Trainer::getUsername).collect(Collectors.toSet());
+
+            List<String> notFound = newTrainerUsernames.stream()
+                    .filter(username -> !foundUsernames.contains(username))
+                    .toList();
+
+            log.error("Some trainers not found: {}", notFound);
+            throw new UserNotFoundException("Trainers not found: " + notFound);
+        }
+
+        trainee.setTrainers(new HashSet<>(newTrainers));
         traineeRepository.save(trainee);
 
-        log.info("Trainers updated for trainee '{}'. New trainer IDs: {}", traineeUsername, newTrainerIds);
+        log.info("Updated trainers for Trainee {}: {}", traineeUsername, newTrainerUsernames);
+        return newTrainers;
     }
 }
+
+
