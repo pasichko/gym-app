@@ -2,86 +2,108 @@ package gymapp.controller;
 
 
 import com.epam.gymapp.controller.TrainerController;
-import com.epam.gymapp.dto.rest.NotAssignedTrainerDto;
 import com.epam.gymapp.dto.rest.TrainerProfileRequestDto;
-import com.epam.gymapp.dto.rest.TrainerProfileResponseDto;
 import com.epam.gymapp.entity.Trainer;
-import com.epam.gymapp.mapper.TrainerMapper;
 import com.epam.gymapp.service.TrainerService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class TrainerControllerTest {
-    @InjectMocks
-    private TrainerController trainerController;
+
+    private MockMvc mockMvc;
+
+    private ObjectMapper objectMapper;
 
     @Mock
     private TrainerService trainerService;
 
+    @InjectMocks
+    private TrainerController trainerController;
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+        mockMvc = MockMvcBuilders.standaloneSetup(trainerController).build();
+        objectMapper = new ObjectMapper();
     }
 
     @Test
-    void testGetTrainer_success() {
-        String username = "trainer1";
+    @DisplayName("Should get trainer by username successfully")
+    void shouldGetTrainerByUsername() throws Exception {
+        // Given
+        String username = "alex.strong";
         Trainer trainer = new Trainer();
         trainer.setUsername(username);
-        TrainerProfileResponseDto dto = new TrainerProfileResponseDto();
         when(trainerService.selectByUsername(username)).thenReturn(trainer);
-        try (MockedStatic<TrainerMapper> mockedStatic = mockStatic(TrainerMapper.class)) {
-            mockedStatic.when(() -> TrainerMapper.toDto(trainer)).thenReturn(dto);
-            ResponseEntity<TrainerProfileResponseDto> response = trainerController.getTrainer(username);
-            assertEquals(200, response.getStatusCodeValue());
-            assertEquals(dto, response.getBody());
-        }
+
+        // When & Then
+        mockMvc.perform(get("/api/v1/trainers/{username}", username)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(username));
     }
 
     @Test
-    void testGetNotAssignedTrainer_success() {
-        String traineeUsername = "trainee1";
-        Trainer t1 = new Trainer(); t1.setUsername("t1");
-        Trainer t2 = new Trainer(); t2.setUsername("t2");
-        List<Trainer> trainers = List.of(t1, t2);
-        NotAssignedTrainerDto dto1 = new NotAssignedTrainerDto(); dto1.setUsername("t1");
-        NotAssignedTrainerDto dto2 = new NotAssignedTrainerDto(); dto2.setUsername("t2");
-        when(trainerService.getNotAssignedTrainersByTraineeUsername(traineeUsername)).thenReturn(trainers);
-        try (MockedStatic<TrainerMapper> mockedStatic = mockStatic(TrainerMapper.class)) {
-            mockedStatic.when(() -> TrainerMapper.toNotAssignedDto(trainers))
-                    .thenReturn(List.of(dto1, dto2));
-            ResponseEntity<List<NotAssignedTrainerDto>> response =
-                    trainerController.getNotAssignedTrainer(traineeUsername);
-            assertEquals(200, response.getStatusCodeValue());
-            assertEquals(2, response.getBody().size());
-            assertEquals("t1", response.getBody().get(0).getUsername());
-        }
+    @DisplayName("Should get not assigned trainers for a trainee")
+    void shouldGetNotAssignedTrainers() throws Exception {
+        // Given
+        String traineeUsername = "john.doe";
+
+        Trainer trainer1 = new Trainer();
+        trainer1.setUsername("trainer1");
+        Trainer trainer2 = new Trainer();
+        trainer2.setUsername("trainer2");
+
+        when(trainerService.getNotAssignedTrainersByTraineeUsername(traineeUsername))
+                .thenReturn(List.of(trainer1, trainer2));
+
+        // When & Then
+        mockMvc.perform(get("/api/v1/trainers/not-assigned/{traineeUsername}", traineeUsername)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].username").value("trainer1"))
+                .andExpect(jsonPath("$[1].username").value("trainer2"));
     }
 
     @Test
-    void testUpdateTrainer_success() {
-        String username = "trainer1";
-        TrainerProfileRequestDto requestDto = new TrainerProfileRequestDto();
-        requestDto.setFirstName("John");
-        requestDto.setLastName("Doe");
+    @DisplayName("Should update trainer profile successfully")
+    void shouldUpdateTrainerProfile() throws Exception {
+        // Given
+        String username = "alex.strong";
+        TrainerProfileRequestDto requestDto = new TrainerProfileRequestDto(
+                "Alex",
+                "Strong",
+                1L,      // specId
+                true     // isActive
+        );
+
         Trainer trainer = new Trainer();
         trainer.setUsername(username);
-        TrainerProfileResponseDto responseDto = new TrainerProfileResponseDto();
-        when(trainerService.update(username, requestDto)).thenReturn(trainer);
-        try (MockedStatic<TrainerMapper> mockedStatic = mockStatic(TrainerMapper.class)) {
-            mockedStatic.when(() -> TrainerMapper.toDto(trainer)).thenReturn(responseDto);
+        when(trainerService.update(anyString(), any(TrainerProfileRequestDto.class))).thenReturn(trainer);
 
-            ResponseEntity<TrainerProfileResponseDto> response =
-                    trainerController.updateTrainer(username, requestDto);
-            assertEquals(200, response.getStatusCodeValue());
-            assertEquals(responseDto, response.getBody());
-        }
+        String requestJson = objectMapper.writeValueAsString(requestDto);
+
+        // When & Then
+        mockMvc.perform(put("/api/v1/trainers/{username}", username)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(username));
     }
 }
+

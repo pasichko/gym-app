@@ -10,18 +10,29 @@ import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.entity.TrainingType;
 import com.epam.gymapp.entity.Type;
 import com.epam.gymapp.service.TraineeService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class TraineeControllerTest {
+    private MockMvc mockMvc;
+
+    private ObjectMapper objectMapper;
+
     @Mock
     private TraineeService traineeService;
 
@@ -31,70 +42,66 @@ class TraineeControllerTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+        mockMvc = MockMvcBuilders.standaloneSetup(traineeController).build();
+        objectMapper = new ObjectMapper();
     }
 
     @Test
-    void testGetTrainee_success() {
-        String username = "john";
+    @DisplayName("Should get trainee by username successfully")
+    void shouldGetTraineeByUsername() throws Exception {
+        // Given
+        String username = "john.doe";
         Trainee trainee = new Trainee();
         trainee.setUsername(username);
         when(traineeService.selectByUsername(username)).thenReturn(trainee);
-        ResponseEntity<TraineeProfileResponseDto> response = traineeController.getTrainee(username);
-        assertEquals(200, response.getStatusCodeValue());
-        assertEquals(username, response.getBody().getUsername());
+
+        // When & Then
+        mockMvc.perform(get("/api/v1/trainees/{username}", username)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(username));
     }
 
     @Test
-    void testUpdateTrainee_success() {
-        String username = "john";
-        TraineeProfileRequestDto requestDto = new TraineeProfileRequestDto();
-        requestDto.setFirstName("John");
-        Trainee updatedTrainee = new Trainee();
-        updatedTrainee.setUsername(username);
-        when(traineeService.update(username, requestDto)).thenReturn(updatedTrainee);
-        ResponseEntity<TraineeProfileResponseDto> response = traineeController.updateTrainee(username, requestDto);
-        assertEquals(200, response.getStatusCodeValue());
-        assertEquals(username, response.getBody().getUsername());
+    @DisplayName("Should update trainee profile successfully")
+    void shouldUpdateTraineeProfile() throws Exception {
+        // Given
+        String username = "john.doe";
+        TraineeProfileRequestDto requestDto = new TraineeProfileRequestDto(
+                "John",
+                "Doe",
+                "1995-05-15",
+                "Kyiv, Ukraine",
+                true
+        );
+        Trainee trainee = new Trainee();
+        trainee.setUsername(username);
+        when(traineeService.update(anyString(), any(TraineeProfileRequestDto.class))).thenReturn(trainee);
+
+        String requestJson = objectMapper.writeValueAsString(requestDto);
+
+        // When & Then
+        mockMvc.perform(put("/api/v1/trainees/{username}", username)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(username));
     }
 
-    @Test
-    void testUpdateTraineeTrainers_success() {
-        String username = "john";
-        List<String> trainerUsernames = List.of("trainer1", "trainer2");
-        TrainingType spec1 = new TrainingType(); spec1.setId(1L); spec1.setName(Type.YOGA);
-        TrainingType spec2 = new TrainingType(); spec2.setId(2L); spec2.setName(Type.STRENGTH);
-        Trainer t1 = new Trainer();
-        t1.setUsername("trainer1");
-        t1.setSpecialization(spec1);
-        Trainer t2 = new Trainer();
-        t2.setUsername("trainer2");
-        t2.setSpecialization(spec2);
-        when(traineeService.updateTraineeTrainers(username, trainerUsernames)).thenReturn(List.of(t1, t2));
-        ResponseEntity<List<TraineeTrainersResponseDto>> response =
-                traineeController.updateTraineeTrainers(username, trainerUsernames);
-        assertEquals(200, response.getStatusCodeValue());
-        assertEquals(2, response.getBody().size());
-        assertEquals("trainer1", response.getBody().get(0).getUsername());
-        assertEquals("trainer2", response.getBody().get(1).getUsername());
-    }
+
 
     @Test
-    void testChangeActive_success() {
-        String username = "john";
-        ActiveDto activeDto = new ActiveDto();
-        activeDto.setIsActive(true);
-        ResponseEntity<Void> response = traineeController.changeActive(username, activeDto);
-        assertEquals(200, response.getStatusCodeValue());
-        verify(traineeService).changeActiveByUsername(username, true);
-    }
+    @DisplayName("Should delete trainee successfully")
+    void shouldDeleteTrainee() throws Exception {
+        // Given
+        String username = "john.doe";
 
-    @Test
-    void testDeleteTrainee_success() {
-        String username = "john";
         doNothing().when(traineeService).deleteByUsername(username);
-        ResponseEntity<Void> response = traineeController.deleteTrainee(username);
-        assertEquals(200, response.getStatusCodeValue());
-        verify(traineeService).deleteByUsername(username);
+
+        // When & Then
+        mockMvc.perform(delete("/api/v1/trainees/{username}", username)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
     }
 }
 

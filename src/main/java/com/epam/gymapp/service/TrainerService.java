@@ -10,11 +10,7 @@ import java.util.List;
 public interface TrainerService {
     Trainer create(RegistrationTrainerRequestDto dto);
     Trainer update(String username, TrainerProfileRequestDto dto);
-    List<Trainer> selectAll();
-    Trainer selectById(Long id);
     Trainer selectByUsername(String username);
     Trainer changePasswordByUsername(String username, String password);
-    void deleteByUsername(String username);
-    Trainer changeActiveByUsername(String username);
     List<Trainer> getNotAssignedTrainersByTraineeUsername(String username);
 }

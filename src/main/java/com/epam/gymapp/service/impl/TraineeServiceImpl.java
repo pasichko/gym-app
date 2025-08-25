@@ -101,12 +101,6 @@ public class TraineeServiceImpl implements TraineeService {
         return existing;
     }
 
-    @Override
-    public void deleteById(Long id) {
-        log.info("Deleting Trainee by ID: {}", id);
-        traineeRepository.deleteById(id);
-    }
-
     @Transactional
     @Override
     public void deleteByUsername(String username) {
@@ -118,37 +112,6 @@ public class TraineeServiceImpl implements TraineeService {
                 });
         traineeRepository.delete(trainee);
         log.info("Deleted Trainee: {}", username);
-    }
-
-    @Override
-    public List<Trainee> selectAll() {
-        log.info("Selecting all Trainees");
-        return traineeRepository.findAll();
-    }
-
-    @Override
-    public Trainee selectById(Long id) {
-        log.info("Selecting Trainee by ID: {}", id);
-        return traineeRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.error("Trainee not found by ID: {}", id);
-                    return new UserNotFoundException(id);
-                });
-    }
-
-    @Override
-    public Trainee selectByIdAndTrainers(Long id) {
-        log.info("Selecting Trainee by ID and loading trainers: {}", id);
-        Trainee trainee = traineeRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.error("Trainee not found by ID: {}", id);
-                    return new UserNotFoundException(id);
-                });
-
-        Set<Trainer> trainers = traineeRepository.findAllByUsername(trainee.getUsername());
-        trainee.setTrainers(trainers);
-        log.debug("Loaded {} trainers for Trainee {}", trainers.size(), trainee.getUsername());
-        return trainee;
     }
 
     @Override

@@ -9,12 +9,10 @@ import com.epam.gymapp.mapper.TrainingMapper;
 import com.epam.gymapp.service.TrainingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.annotations.*;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -39,30 +37,19 @@ public class TrainingController {
             @ApiParam(value = "Username of the trainee", required = true)
             @RequestParam("username") String username,
 
-            @ApiParam(value = "Start date (MM.dd.yyyy)")
-            @RequestParam(value = "from", required = false)
-            @DateTimeFormat(pattern = "MM.dd.yyyy") LocalDate from,
-
-            @ApiParam(value = "End date (MM.dd.yyyy)")
-            @RequestParam(value = "to", required = false)
-            @DateTimeFormat(pattern = "MM.dd.yyyy") LocalDate to,
-
-            @ApiParam(value = "Trainer's full name (optional)")
-            @RequestParam(value = "trainerName", required = false) String trainerName,
-
-            @ApiParam(value = "Training type (optional)")
-            @RequestParam(value = "trainingType", required = false) String trainingType
+            @ModelAttribute TrainingDto filter
     ) {
-        log.info("GET /trainee - username={}, from={}, to={}, trainerName={}, trainingType={}",
-                username, from, to, trainerName, trainingType);
+        log.info("GET /trainee - username={}, filter={}", username, filter);
 
-        TrainingDto filter = new TrainingDto(from, to, trainerName, null, trainingType);
-        List<Training> trainings = trainingService.getTraineeTrainingListByUsernameAndCriteria(username, filter);
+        List<Training> trainings =
+                trainingService.getTraineeTrainingListByUsernameAndCriteria(username, filter);
+
         List<TraineeTrainingResponseDto> dto = TrainingMapper.toTraineeDto(trainings);
 
         log.info("Returned {} trainee trainings", dto.size());
-        return ResponseEntity.ok().body(dto);
+        return ResponseEntity.ok(dto);
     }
+
 
     @ApiOperation(
             value = "Get trainer training list by filters",
@@ -77,30 +64,19 @@ public class TrainingController {
             @ApiParam(value = "Username of the trainer", required = true)
             @RequestParam("username") String username,
 
-            @ApiParam(value = "Start date (MM.dd.yyyy)")
-            @RequestParam(value = "from", required = false)
-            @DateTimeFormat(pattern = "MM.dd.yyyy") LocalDate from,
-
-            @ApiParam(value = "End date (MM.dd.yyyy)")
-            @RequestParam(value = "to", required = false)
-            @DateTimeFormat(pattern = "MM.dd.yyyy") LocalDate to,
-
-            @ApiParam(value = "Trainee's full name (optional)")
-            @RequestParam(value = "traineeName", required = false) String traineeName,
-
-            @ApiParam(value = "Training type (optional)")
-            @RequestParam(value = "trainingType", required = false) String trainingType
+            @ModelAttribute TrainingDto filter
     ) {
-        log.info("GET /trainer - username={}, from={}, to={}, traineeName={}, trainingType={}",
-                username, from, to, traineeName, trainingType);
+        log.info("GET /trainer - username={}, filter={}", username, filter);
 
-        TrainingDto filter = new TrainingDto(from, to, null, traineeName, trainingType);
-        List<Training> trainings = trainingService.getTrainerTrainingListByUsernameAndCriteria(username, filter);
+        List<Training> trainings =
+                trainingService.getTrainerTrainingListByUsernameAndCriteria(username, filter);
+
         List<TrainerTrainingResponseDto> dto = TrainingMapper.toTrainerDto(trainings);
 
         log.info("Returned {} trainer trainings", dto.size());
-        return ResponseEntity.ok().body(dto);
+        return ResponseEntity.ok(dto);
     }
+
 
     @ApiOperation(value = "Create new training")
     @ApiResponses({

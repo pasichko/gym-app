@@ -11,7 +11,7 @@ public class TrainingMapper {
         return trainings.stream()
                 .map(training -> new TraineeTrainingResponseDto(
                     training.getName(),
-                    training.getDate().toString(),
+                    training.getDate(),
                     training.getTrainingType().getName().toString(),
                     training.getDuration(),
          training.getTrainer().getFirstName() +

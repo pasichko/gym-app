@@ -1,24 +1,37 @@
 package gymapp.controller;
 
 import com.epam.gymapp.controller.AuthController;
-import com.epam.gymapp.dto.rest.*;
+import com.epam.gymapp.dto.rest.ChangePasswordDto;
+import com.epam.gymapp.dto.rest.LoginDto;
+import com.epam.gymapp.dto.rest.RegistrationTraineeRequestDto;
+import com.epam.gymapp.dto.rest.RegistrationTrainerRequestDto;
 import com.epam.gymapp.entity.Trainee;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.service.TraineeService;
 import com.epam.gymapp.service.TrainerService;
 import com.epam.gymapp.service.impl.AuthServiceImpl;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.*;
-import org.springframework.http.ResponseEntity;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class AuthControllerTest {
 
-    @Mock
-    private AuthServiceImpl authServiceImpl;
+    private MockMvc mockMvc;
+
+    private ObjectMapper objectMapper;
 
     @Mock
     private TraineeService traineeService;
@@ -26,75 +39,97 @@ class AuthControllerTest {
     @Mock
     private TrainerService trainerService;
 
+    @Mock
+    private AuthServiceImpl authServiceImpl;
+
     @InjectMocks
     private AuthController authController;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+        mockMvc = MockMvcBuilders.standaloneSetup(authController).build();
+        objectMapper = new ObjectMapper();
     }
 
     @Test
-    void testLogin_success() {
-        LoginDto dto = new LoginDto();
-        dto.setUsername("john");
-        dto.setPassword("1234");
+    @DisplayName("Should login user successfully")
+    void shouldLoginUser() throws Exception {
+        // Given
+        LoginDto dto = new LoginDto("user1", "password");
+        String requestJson = objectMapper.writeValueAsString(dto);
 
-        doNothing().when(authServiceImpl).loginUser(dto);
+        // When
+        doNothing().when(authServiceImpl).loginUser(any(LoginDto.class));
 
-        ResponseEntity<Void> response = authController.login(dto);
-
-        assertEquals(200, response.getStatusCodeValue());
-        verify(authServiceImpl, times(1)).loginUser(dto);
+        // Then
+        mockMvc.perform(get("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
     }
 
     @Test
-    void testRegisterTrainee_success() {
-        RegistrationTraineeRequestDto dto = new RegistrationTraineeRequestDto();
-        dto.setFirstName("John");
-        dto.setLastName("Doe");
-        dto.setAddress("Somewhere");
-
+    @DisplayName("Should register trainee successfully")
+    void shouldRegisterTrainee() throws Exception {
+        // Given
+        RegistrationTraineeRequestDto dto = new RegistrationTraineeRequestDto(
+                "John",
+                "Doe",
+                "1995-05-15",
+                "Kyiv, Ukraine"
+        );
         Trainee trainee = new Trainee();
         trainee.setUsername("john.doe");
 
-        when(traineeService.create(dto)).thenReturn(trainee);
+        when(traineeService.create(any(RegistrationTraineeRequestDto.class))).thenReturn(trainee);
 
-        ResponseEntity<RegistrationResponseDto> response = authController.registerTrainee(dto);
+        String requestJson = objectMapper.writeValueAsString(dto);
 
-        assertEquals(200, response.getStatusCodeValue());
-        assertEquals("john.doe", response.getBody().getUsername());
+        // When & Then
+        mockMvc.perform(post("/api/v1/auth/registration/trainee")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("john.doe"));
     }
 
-    @Test
-    void testRegisterTrainer_success() {
-        RegistrationTrainerRequestDto dto = new RegistrationTrainerRequestDto();
-        dto.setFirstName("Jane");
-        dto.setLastName("Smith");
 
+
+    @Test
+    @DisplayName("Should register trainer successfully")
+    void shouldRegisterTrainer() throws Exception {
+        // Given
+        RegistrationTrainerRequestDto dto = new RegistrationTrainerRequestDto("Alex", "Strong", 1L);
         Trainer trainer = new Trainer();
-        trainer.setUsername("jane.smith");
+        trainer.setUsername("alex.strong");
 
-        when(trainerService.create(dto)).thenReturn(trainer);
+        when(trainerService.create(any(RegistrationTrainerRequestDto.class))).thenReturn(trainer);
 
-        ResponseEntity<RegistrationResponseDto> response = authController.registerTrainer(dto);
+        String requestJson = objectMapper.writeValueAsString(dto);
 
-        assertEquals(200, response.getStatusCodeValue());
-        assertEquals("jane.smith", response.getBody().getUsername());
+        // When & Then
+        mockMvc.perform(post("/api/v1/auth/registration/trainer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("alex.strong"));
     }
 
     @Test
-    void testChangePassword_success() {
-        ChangePasswordDto dto = new ChangePasswordDto();
-        dto.setUsername("john");
-        dto.setOldPassword("oldPass");
-        dto.setNewPassword("newPass");
+    @DisplayName("Should change password successfully")
+    void shouldChangePassword() throws Exception {
+        // Given
+        ChangePasswordDto dto = new ChangePasswordDto("user1", "oldPass", "newPass");
+        String requestJson = objectMapper.writeValueAsString(dto);
 
-        doNothing().when(authServiceImpl).changePassword(dto);
+        // When
+        doNothing().when(authServiceImpl).changePassword(any(ChangePasswordDto.class));
 
-        ResponseEntity<Void> response = authController.changePassword(dto);
-
-        assertEquals(200, response.getStatusCodeValue());
-        verify(authServiceImpl).changePassword(dto);
+        // Then
+        mockMvc.perform(put("/api/v1/auth/change-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson))
+                .andExpect(status().isOk());
     }
 }

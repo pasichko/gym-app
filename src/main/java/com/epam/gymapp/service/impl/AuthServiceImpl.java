@@ -19,6 +19,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
 
     @Transactional
+    @Override
     public void changePassword(ChangePasswordDto dto) {
         log.info("Attempting to change password for user: {}", dto.getUsername());
 
@@ -37,6 +38,7 @@ public class AuthServiceImpl implements AuthService {
         log.info("Password changed successfully for user: {}", dto.getUsername());
     }
 
+    @Override
     public void loginUser(LoginDto dto) {
         log.info("Attempting login for user: {}", dto.getUsername());
 

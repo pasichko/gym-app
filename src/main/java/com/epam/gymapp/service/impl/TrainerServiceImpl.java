@@ -122,22 +122,6 @@ public class TrainerServiceImpl implements TrainerService {
     }
 
     @Override
-    public List<Trainer> selectAll() {
-        log.info("Selecting all trainers");
-        return trainerRepository.findAll();
-    }
-
-    @Override
-    public Trainer selectById(Long id) {
-        log.info("Selecting trainer by ID: {}", id);
-        return trainerRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.error("Trainer not found by ID: {}", id);
-                    return new UserNotFoundException(id);
-                });
-    }
-
-    @Override
     public Trainer selectByUsername(String username) {
         log.info("Selecting trainer by username: {}", username);
         return trainerRepository.findByUsername(username)
@@ -153,21 +137,6 @@ public class TrainerServiceImpl implements TrainerService {
         log.info("Changing password for trainer: {}", username);
         Trainer trainer = selectByUsername(username);
         trainer.setPassword(password);
-        return trainer;
-    }
-
-    @Override
-    public void deleteByUsername(String username) {
-        log.info("Deleting trainer by username: {}", username);
-        trainerRepository.deleteByUsername(username);
-    }
-
-    @Transactional
-    @Override
-    public Trainer changeActiveByUsername(String username) {
-        log.info("Toggling active status for trainer: {}", username);
-        Trainer trainer = selectByUsername(username);
-        trainer.setActive(!trainer.isActive());
         return trainer;
     }
 

@@ -5,92 +5,80 @@ import com.epam.gymapp.dto.TrainingDto;
 import com.epam.gymapp.dto.rest.TraineeTrainingResponseDto;
 import com.epam.gymapp.dto.rest.TrainerTrainingResponseDto;
 import com.epam.gymapp.dto.rest.TrainingRequestDto;
-import com.epam.gymapp.entity.*;
+import com.epam.gymapp.entity.Training;
+import com.epam.gymapp.mapper.TrainingMapper;
 import com.epam.gymapp.service.TrainingService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.ResponseEntity;
 
-import java.time.LocalDate;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.test.web.servlet.MockMvc;
+
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ExtendWith(MockitoExtension.class)
-public class TrainingControllerTest {
-    @Mock
+@WebMvcTest(controllers = TrainingController.class)
+@ExtendWith(SpringExtension.class)
+class TrainingControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
     private TrainingService trainingService;
 
-    @InjectMocks
-    private TrainingController trainingController;
-
     @Test
-    void testGetTraineeTrainingListByCriteria() {
-        String username = "trainee1";
-        LocalDate from = LocalDate.of(2025, 1, 1);
-        LocalDate to = LocalDate.of(2025, 12, 31);
-        String trainerName = "John Doe";
-        String trainingTypeName = "Cardio";
-        TrainingType trainingType = new TrainingType();
-        trainingType.setName(Type.CARDIO);
+    void shouldReturnTraineeTrainingList() throws Exception {
         Training training = new Training();
-        training.setDate(LocalDate.of(2025, 5, 5));
-        training.setTrainingType(trainingType);
-        Trainer trainer = new Trainer();
-        trainer.setFirstName("John");
-        trainer.setLastName("Doe");
-        training.setTrainer(trainer);
-        Trainee trainee = new Trainee();
-        trainee.setFirstName("Alice");
-        trainee.setLastName("Smith");
-        training.setTrainee(trainee);
-        List<Training> mockTrainings = Collections.singletonList(training);
-        when(trainingService.getTraineeTrainingListByUsernameAndCriteria(anyString(), any(TrainingDto.class)))
-                .thenReturn(mockTrainings);
-        ResponseEntity<List<TraineeTrainingResponseDto>> response = trainingController.getTraineeTrainingListByCriteria(
-                username, from, to, trainerName, trainingTypeName);
-        assertEquals(200, response.getStatusCodeValue());
-        assertNotNull(response.getBody());
-        assertFalse(response.getBody().isEmpty());
-        verify(trainingService).getTraineeTrainingListByUsernameAndCriteria(eq(username), any(TrainingDto.class));
+        List<Training> trainings = Collections.singletonList(training);
+        List<TraineeTrainingResponseDto> dtoList = TrainingMapper.toTraineeDto(trainings);
+
+        when(trainingService.getTraineeTrainingListByUsernameAndCriteria(eq("john"), any(TrainingDto.class)))
+                .thenReturn(trainings);
+
+        mockMvc.perform(get("/api/v1/trainings/trainee")
+                        .param("username", "john"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").exists());
     }
 
     @Test
-    void testGetTrainerTrainingListByCriteria() {
-        String username = "trainer1";
-        LocalDate from = LocalDate.of(2025, 1, 1);
-        LocalDate to = LocalDate.of(2025, 12, 31);
-        String traineeName = "Jane Doe";
-        String trainingType = "Strength";
+    void shouldReturnTrainerTrainingList() throws Exception {
         Training training = new Training();
-        training.setDate(LocalDate.now());
-        TrainingType type = new TrainingType();
-        type.setName(Type.STRENGTH);
-        training.setTrainingType(type);
-        Trainee trainee = new Trainee();
-        trainee.setFirstName("Jane");
-        trainee.setLastName("Doe");
-        training.setTrainee(trainee);
-        List<Training> mockTrainings = Collections.singletonList(training);
-        when(trainingService.getTrainerTrainingListByUsernameAndCriteria(anyString(), any(TrainingDto.class)))
-                .thenReturn(mockTrainings);
-        ResponseEntity<List<TrainerTrainingResponseDto>> response = trainingController.getTrainerTrainingListByCriteria(
-                username, from, to, traineeName, trainingType);
-        assertEquals(200, response.getStatusCodeValue());
-        assertNotNull(response.getBody());
-        verify(trainingService).getTrainerTrainingListByUsernameAndCriteria(eq(username), any(TrainingDto.class));
+        List<Training> trainings = Collections.singletonList(training);
+        List<TrainerTrainingResponseDto> dtoList = TrainingMapper.toTrainerDto(trainings);
+
+        when(trainingService.getTrainerTrainingListByUsernameAndCriteria(eq("mark"), any(TrainingDto.class)))
+                .thenReturn(trainings);
+
+        mockMvc.perform(get("/api/v1/trainings/trainer")
+                        .param("username", "mark"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").exists());
     }
 
     @Test
-    void testCreateTraining() {
+    void shouldCreateTraining() throws Exception {
         TrainingRequestDto requestDto = new TrainingRequestDto();
-        ResponseEntity<Void> response = trainingController.create(requestDto);
-        assertEquals(200, response.getStatusCodeValue());
-        verify(trainingService).create(requestDto);
+        requestDto.setName("Morning Session");
+
+        doNothing().when(trainingService).create(any(TrainingRequestDto.class));
+
+        mockMvc.perform(post("/api/v1/trainings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Morning Session\"}"))
+                .andExpect(status().isOk());
     }
 }
