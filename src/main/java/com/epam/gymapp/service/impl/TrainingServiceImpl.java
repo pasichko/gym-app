@@ -7,6 +7,8 @@ import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.entity.Training;
 import com.epam.gymapp.exception.UserNotFoundException;
 import com.epam.gymapp.mapper.TraineeMapper;
+import com.epam.gymapp.metrics.TrainingMetrics;
+import com.epam.gymapp.metrics.TrainingTimer;
 import com.epam.gymapp.repo.TraineeRepository;
 import com.epam.gymapp.repo.TrainerRepository;
 import com.epam.gymapp.repo.TrainingRepository;
@@ -33,6 +35,8 @@ public class TrainingServiceImpl implements TrainingService {
     private final TrainingRepository trainingRepository;
     private final TraineeRepository traineeRepository;
     private final TrainerRepository trainerRepository;
+    private final TrainingMetrics metrics;
+    private final TrainingTimer timer;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -40,38 +44,42 @@ public class TrainingServiceImpl implements TrainingService {
     @Transactional
     @Override
     public Training create(TrainingRequestDto dto) {
-        log.info("Creating training with request: {}", dto);
+        return timer.record(() -> {
+            log.info("Creating training with request: {}", dto);
 
-        Trainee trainee = traineeRepository
-                .findByUsername(dto.getTraineeUsername())
-                .orElseThrow(() -> {
-                    log.warn("Trainee with username {} not found", dto.getTraineeUsername());
-                    return new UserNotFoundException(dto.getTraineeUsername());
-                });
+            Trainee trainee = traineeRepository
+                    .findByUsername(dto.getTraineeUsername())
+                    .orElseThrow(() -> {
+                        log.warn("Trainee with username {} not found", dto.getTraineeUsername());
+                        return new UserNotFoundException(dto.getTraineeUsername());
+                    });
 
-        Trainer trainer = trainerRepository
-                .findByUsername(dto.getTrainerUsername())
-                .orElseThrow(() -> {
-                    log.warn("Trainer with username {} not found", dto.getTrainerUsername());
-                    return new UserNotFoundException(dto.getTrainerUsername());
-                });
+            Trainer trainer = trainerRepository
+                    .findByUsername(dto.getTrainerUsername())
+                    .orElseThrow(() -> {
+                        log.warn("Trainer with username {} not found", dto.getTrainerUsername());
+                        return new UserNotFoundException(dto.getTrainerUsername());
+                    });
 
-        trainee.addTrainer(trainer);
-        log.debug("Added trainer {} to trainee {}", trainer.getUsername(), trainee.getUsername());
+            trainee.addTrainer(trainer);
+            log.debug("Added trainer {} to trainee {}", trainer.getUsername(), trainee.getUsername());
 
-        Training training = new Training(
-                trainee,
-                trainer,
-                dto.getName(),
-                trainer.getSpecialization(),
-                LocalDate.parse(dto.getDate(), TraineeMapper.formatter),
-                dto.getDuration()
-        );
+            Training training = new Training(
+                    trainee,
+                    trainer,
+                    dto.getName(),
+                    trainer.getSpecialization(),
+                    LocalDate.parse(dto.getDate(), TraineeMapper.formatter),
+                    dto.getDuration()
+            );
 
-        Training savedTraining = trainingRepository.save(training);
-        log.info("Training created: {}", savedTraining);
+            Training savedTraining = trainingRepository.save(training);
+            log.info("Training created: {}", savedTraining);
 
-        return savedTraining;
+            metrics.incrementCreated();
+
+            return savedTraining;
+        });
     }
 
     @Override

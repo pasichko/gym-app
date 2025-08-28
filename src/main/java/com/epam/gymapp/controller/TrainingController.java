@@ -11,83 +11,75 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import io.swagger.annotations.*;
 
 import java.util.List;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Slf4j
 @RestController
 @RequestMapping("api/v1/trainings")
 @RequiredArgsConstructor
-@Api(value = "Training Management", tags = "Training API")
+@Tag(name = "Training API", description = "Training Management")
 public class TrainingController {
 
     private final TrainingService trainingService;
 
-    @ApiOperation(
-            value = "Get trainee training list by filters",
-            response = TraineeTrainingResponseDto.class,
-            responseContainer = "List"
-    )
+    @Operation(summary = "Get trainee training list by filters")
     @ApiResponses({
-            @ApiResponse(code = 200, message = "Successfully retrieved training list")
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved training list",
+                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = TraineeTrainingResponseDto.class))))
     })
     @GetMapping("/trainee")
     public ResponseEntity<List<TraineeTrainingResponseDto>> getTraineeTrainingListByCriteria(
-            @ApiParam(value = "Username of the trainee", required = true)
+            @Parameter(description = "Username of the trainee", required = true)
             @RequestParam("username") String username,
-
+            @Parameter(description = "Training filter criteria")
             @ModelAttribute TrainingDto filter
     ) {
         log.info("GET /trainee - username={}, filter={}", username, filter);
-
-        List<Training> trainings =
-                trainingService.getTraineeTrainingListByUsernameAndCriteria(username, filter);
-
+        List<Training> trainings = trainingService.getTraineeTrainingListByUsernameAndCriteria(username, filter);
         List<TraineeTrainingResponseDto> dto = TrainingMapper.toTraineeDto(trainings);
-
         log.info("Returned {} trainee trainings", dto.size());
         return ResponseEntity.ok(dto);
     }
 
-
-    @ApiOperation(
-            value = "Get trainer training list by filters",
-            response = TrainerTrainingResponseDto.class,
-            responseContainer = "List"
-    )
+    @Operation(summary = "Get trainer training list by filters")
     @ApiResponses({
-            @ApiResponse(code = 200, message = "Successfully retrieved training list")
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved training list",
+                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = TrainerTrainingResponseDto.class))))
     })
     @GetMapping("/trainer")
     public ResponseEntity<List<TrainerTrainingResponseDto>> getTrainerTrainingListByCriteria(
-            @ApiParam(value = "Username of the trainer", required = true)
+            @Parameter(description = "Username of the trainer", required = true)
             @RequestParam("username") String username,
-
+            @Parameter(description = "Training filter criteria")
             @ModelAttribute TrainingDto filter
     ) {
         log.info("GET /trainer - username={}, filter={}", username, filter);
-
-        List<Training> trainings =
-                trainingService.getTrainerTrainingListByUsernameAndCriteria(username, filter);
-
+        List<Training> trainings = trainingService.getTrainerTrainingListByUsernameAndCriteria(username, filter);
         List<TrainerTrainingResponseDto> dto = TrainingMapper.toTrainerDto(trainings);
-
         log.info("Returned {} trainer trainings", dto.size());
         return ResponseEntity.ok(dto);
     }
 
-
-    @ApiOperation(value = "Create new training")
+    @Operation(summary = "Create new training")
     @ApiResponses({
-            @ApiResponse(code = 200, message = "Training created successfully"),
-            @ApiResponse(code = 400, message = "Invalid request data")
+            @ApiResponse(responseCode = "200", description = "Training created successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request data")
     })
     @PostMapping
     public ResponseEntity<Void> create(
-            @ApiParam(value = "Training request body", required = true)
-            @RequestBody TrainingRequestDto dto) {
-
+            @Parameter(description = "Training request body", required = true)
+            @RequestBody TrainingRequestDto dto
+    ) {
         log.info("POST /trainings - Creating training: {}", dto);
         trainingService.create(dto);
         log.info("Training successfully created");

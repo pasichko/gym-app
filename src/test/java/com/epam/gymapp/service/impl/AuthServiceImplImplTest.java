@@ -1,4 +1,4 @@
-package gymapp.service.impl;
+package com.epam.gymapp.service.impl;
 
 
 import com.epam.gymapp.dto.rest.ChangePasswordDto;
@@ -7,7 +7,6 @@ import com.epam.gymapp.entity.User;
 import com.epam.gymapp.exception.BadCredentialsException;
 import com.epam.gymapp.exception.UserNotFoundException;
 import com.epam.gymapp.repo.UserRepository;
-import com.epam.gymapp.service.impl.AuthServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
