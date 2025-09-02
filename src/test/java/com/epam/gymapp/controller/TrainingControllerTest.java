@@ -3,6 +3,7 @@ package com.epam.gymapp.controller;
 import com.epam.gymapp.dto.TrainingDto;
 import com.epam.gymapp.dto.rest.TrainingRequestDto;
 import com.epam.gymapp.entity.*;
+import com.epam.gymapp.service.AuthService;
 import com.epam.gymapp.service.TrainingService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,9 @@ class TrainingControllerTest {
     @MockBean
     private TrainingService trainingService;
 
+    @MockBean
+    private AuthService authService;
+
     @Test
     void getTraineeTrainingListByCriteria_ShouldReturnList() throws Exception {
         Training training = new Training();
@@ -52,8 +56,11 @@ class TrainingControllerTest {
         when(trainingService.getTraineeTrainingListByUsernameAndCriteria(
                 eq("trainee1"), any(TrainingDto.class)))
                 .thenReturn(List.of(training));
+        doNothing().when(authService).authenticate(anyString(), anyString());
 
         mockMvc.perform(get("/api/v1/trainings/trainee")
+                        .header("X-Username", "trainee")
+                        .header("X-Password", "123")
                         .param("username", "trainee1")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -65,6 +72,45 @@ class TrainingControllerTest {
 
         verify(trainingService, times(1))
                 .getTraineeTrainingListByUsernameAndCriteria(eq("trainee1"), any(TrainingDto.class));
+        verify(authService, times(1)).authenticate("trainee", "123");
+    }
+
+    @Test
+    void getTrainerTrainingListByCriteria_ShouldReturnList() throws Exception {
+        Training training = new Training();
+        training.setName("Evening Cardio");
+        training.setDate(LocalDate.of(2025, 8, 29));
+        training.setDuration(45);
+
+        TrainingType type = new TrainingType(Type.CARDIO);
+        type.setId(2L);
+        training.setTrainingType(type);
+
+        Trainee trainee = new Trainee();
+        trainee.setFirstName("Bob");
+        trainee.setLastName("Johnson");
+        training.setTrainee(trainee);
+
+        when(trainingService.getTrainerTrainingListByUsernameAndCriteria(
+                eq("trainer1"), any(TrainingDto.class)))
+                .thenReturn(List.of(training));
+        doNothing().when(authService).authenticate(anyString(), anyString());
+
+        mockMvc.perform(get("/api/v1/trainings/trainer")
+                        .header("X-Username", "trainer")
+                        .header("X-Password", "123")
+                        .param("username", "trainer1")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].trainingName").value("Evening Cardio"))
+                .andExpect(jsonPath("$[0].trainingDate").value("2025-08-29"))
+                .andExpect(jsonPath("$[0].trainingType").value("CARDIO"))
+                .andExpect(jsonPath("$[0].trainingDuration").value(45))
+                .andExpect(jsonPath("$[0].traineeName").value("Bob Johnson"));
+
+        verify(trainingService, times(1))
+                .getTrainerTrainingListByUsernameAndCriteria(eq("trainer1"), any(TrainingDto.class));
+        verify(authService, times(1)).authenticate("trainer", "123");
     }
 
     @Test

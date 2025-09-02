@@ -2,6 +2,8 @@ package com.epam.gymapp.controller;
 
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.entity.TrainingType;
+import com.epam.gymapp.entity.Type;
+import com.epam.gymapp.service.AuthService;
 import com.epam.gymapp.service.TrainerService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +27,9 @@ class TrainerControllerTest {
     @MockBean
     private TrainerService trainerService;
 
+    @MockBean
+    private AuthService authService;
+
     @Test
     void getTrainer_ShouldReturnTrainerProfile() throws Exception {
         Trainer trainer = new Trainer();
@@ -34,18 +39,25 @@ class TrainerControllerTest {
 
         TrainingType specialization = new TrainingType();
         specialization.setId(1L);
+        specialization.setName(Type.CARDIO);
         trainer.setSpecialization(specialization);
         trainer.setActive(true);
 
         when(trainerService.selectByUsername(anyString())).thenReturn(trainer);
+        doNothing().when(authService).authenticate(anyString(), anyString());
 
         mockMvc.perform(get("/api/v1/trainers/trainer1")
+                        .header("X-Username", "trainer")
+                        .header("X-Password", "123")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("Alice"))
                 .andExpect(jsonPath("$.lastName").value("Smith"))
                 .andExpect(jsonPath("$.specId").value(1))
                 .andExpect(jsonPath("$.isActive").value(true));
+
+        verify(trainerService, times(1)).selectByUsername("trainer1");
+        verify(authService, times(1)).authenticate("trainer", "123");
     }
 
     @Test
@@ -54,18 +66,23 @@ class TrainerControllerTest {
         t1.setUsername("trainer1");
         TrainingType spec1 = new TrainingType();
         spec1.setId(1L);
+        spec1.setName(Type.CARDIO);
         t1.setSpecialization(spec1);
 
         Trainer t2 = new Trainer();
         t2.setUsername("trainer2");
         TrainingType spec2 = new TrainingType();
         spec2.setId(2L);
+        spec2.setName(Type.STRENGTH);
         t2.setSpecialization(spec2);
 
         when(trainerService.getNotAssignedTrainersByTraineeUsername(anyString()))
                 .thenReturn(List.of(t1, t2));
+        doNothing().when(authService).authenticate(anyString(), anyString());
 
         mockMvc.perform(get("/api/v1/trainers/not-assigned/trainee1")
+                        .header("X-Username", "trainer")
+                        .header("X-Password", "123")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
@@ -75,5 +92,6 @@ class TrainerControllerTest {
                 .andExpect(jsonPath("$[1].specId").value(2));
 
         verify(trainerService, times(1)).getNotAssignedTrainersByTraineeUsername("trainee1");
+        verify(authService, times(1)).authenticate("trainer", "123");
     }
 }

@@ -5,6 +5,7 @@ import com.epam.gymapp.dto.rest.TrainerProfileRequestDto;
 import com.epam.gymapp.dto.rest.TrainerProfileResponseDto;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.mapper.TrainerMapper;
+import com.epam.gymapp.service.AuthService;
 import com.epam.gymapp.service.TrainerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -26,7 +27,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Trainer API", description = "Trainer Management")
 public class TrainerController {
-
+    private final AuthService authService;
     private final TrainerService trainerService;
 
     @Operation(
@@ -40,9 +41,13 @@ public class TrainerController {
     )
     @GetMapping("/{username}")
     public ResponseEntity<TrainerProfileResponseDto> getTrainer(
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
             @Parameter(description = "Username of the trainer", required = true)
             @PathVariable("username") String username
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("GET /trainers/{} - Retrieving trainer profile", username);
         Trainer trainer = trainerService.selectByUsername(username);
         TrainerProfileResponseDto dto = TrainerMapper.toDto(trainer);
@@ -61,9 +66,13 @@ public class TrainerController {
     )
     @GetMapping("/not-assigned/{traineeUsername}")
     public ResponseEntity<List<NotAssignedTrainerDto>> getNotAssignedTrainer(
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
             @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("traineeUsername") String traineeUsername
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("GET /trainers/not-assigned/{} - Fetching unassigned trainers", traineeUsername);
         List<Trainer> notAssignedTrainers = trainerService.getNotAssignedTrainersByTraineeUsername(traineeUsername);
         List<NotAssignedTrainerDto> dtoList = TrainerMapper.toNotAssignedDto(notAssignedTrainers);
@@ -82,11 +91,15 @@ public class TrainerController {
     )
     @PutMapping("/{username}")
     public ResponseEntity<TrainerProfileResponseDto> updateTrainer(
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
             @Parameter(description = "Username of the trainer", required = true)
             @PathVariable("username") String username,
             @Parameter(description = "Updated trainer profile", required = true)
             @RequestBody TrainerProfileRequestDto dto
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("PUT /trainers/{} - Updating trainer profile with data: {}", username, dto);
         Trainer trainer = trainerService.update(username, dto);
         TrainerProfileResponseDto response = TrainerMapper.toDto(trainer);

@@ -26,7 +26,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequiredArgsConstructor
 @Tag(name = "Authentication", description = "Authentication Controller")
 public class AuthController {
-
     private final TraineeService traineeService;
     private final TrainerService trainerService;
     private final AuthServiceImpl authServiceImpl;
@@ -36,7 +35,7 @@ public class AuthController {
             @ApiResponse(responseCode = "200", description = "Successfully logged in"),
             @ApiResponse(responseCode = "401", description = "Invalid credentials")
     })
-    @PostMapping("/login") // <-- лучше POST для логина, а не GET
+    @PostMapping("/login")
     public ResponseEntity<Void> login(
             @Parameter(description = "Login DTO", required = true) @RequestBody LoginDto dto) {
         log.info("Attempting login for username: {}", dto.getUsername());

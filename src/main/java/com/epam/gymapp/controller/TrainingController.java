@@ -6,6 +6,7 @@ import com.epam.gymapp.dto.rest.TrainerTrainingResponseDto;
 import com.epam.gymapp.dto.rest.TrainingRequestDto;
 import com.epam.gymapp.entity.Training;
 import com.epam.gymapp.mapper.TrainingMapper;
+import com.epam.gymapp.service.AuthService;
 import com.epam.gymapp.service.TrainingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +30,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequiredArgsConstructor
 @Tag(name = "Training API", description = "Training Management")
 public class TrainingController {
-
+    private final AuthService authService;
     private final TrainingService trainingService;
 
     @Operation(summary = "Get trainee training list by filters")
@@ -39,11 +40,15 @@ public class TrainingController {
     })
     @GetMapping("/trainee")
     public ResponseEntity<List<TraineeTrainingResponseDto>> getTraineeTrainingListByCriteria(
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
             @Parameter(description = "Username of the trainee", required = true)
             @RequestParam("username") String username,
             @Parameter(description = "Training filter criteria")
             @ModelAttribute TrainingDto filter
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("GET /trainee - username={}, filter={}", username, filter);
         List<Training> trainings = trainingService.getTraineeTrainingListByUsernameAndCriteria(username, filter);
         List<TraineeTrainingResponseDto> dto = TrainingMapper.toTraineeDto(trainings);
@@ -58,11 +63,15 @@ public class TrainingController {
     })
     @GetMapping("/trainer")
     public ResponseEntity<List<TrainerTrainingResponseDto>> getTrainerTrainingListByCriteria(
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
             @Parameter(description = "Username of the trainer", required = true)
             @RequestParam("username") String username,
             @Parameter(description = "Training filter criteria")
             @ModelAttribute TrainingDto filter
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("GET /trainer - username={}, filter={}", username, filter);
         List<Training> trainings = trainingService.getTrainerTrainingListByUsernameAndCriteria(username, filter);
         List<TrainerTrainingResponseDto> dto = TrainingMapper.toTrainerDto(trainings);

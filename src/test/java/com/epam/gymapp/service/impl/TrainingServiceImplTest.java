@@ -3,6 +3,7 @@ package com.epam.gymapp.service.impl;
 import com.epam.gymapp.dto.rest.TrainingRequestDto;
 import com.epam.gymapp.entity.*;
 import com.epam.gymapp.exception.UserNotFoundException;
+import com.epam.gymapp.metrics.TrainingMetrics;
 import com.epam.gymapp.metrics.TrainingTimer;
 import com.epam.gymapp.repo.TraineeRepository;
 import com.epam.gymapp.repo.TrainerRepository;
@@ -36,6 +37,9 @@ class TrainingServiceImplTest {
 
     @Mock
     private TrainingTimer timer;
+
+    @Mock
+    private TrainingMetrics metrics;
 
     @Test
     void testCreateTraining_success() {

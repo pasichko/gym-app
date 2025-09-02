@@ -5,6 +5,7 @@ import com.epam.gymapp.entity.Trainee;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.mapper.TraineeMapper;
 import com.epam.gymapp.mapper.TrainerMapper;
+import com.epam.gymapp.service.AuthService;
 import com.epam.gymapp.service.TraineeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -24,8 +25,8 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Trainee API", description = "Trainee Management")
 public class TraineeController {
-
     private final TraineeService traineeService;
+    private final AuthService authService;
 
     @Operation(summary = "Get trainee by username")
     @ApiResponses({
@@ -34,9 +35,13 @@ public class TraineeController {
     })
     @GetMapping("/{username}")
     public ResponseEntity<TraineeProfileResponseDto> getTrainee(
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
             @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("username") String username
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("GET /trainees/{} - Retrieving trainee profile", username);
         Trainee trainee = traineeService.selectByUsername(username);
         TraineeProfileResponseDto dto = TraineeMapper.toDto(trainee);
@@ -51,11 +56,15 @@ public class TraineeController {
     })
     @PutMapping("/{username}")
     public ResponseEntity<TraineeProfileResponseDto> updateTrainee(
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
             @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("username") String username,
             @Parameter(description = "Updated trainee profile", required = true)
             @RequestBody TraineeProfileRequestDto dto
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("PUT /trainees/{} - Updating trainee with data: {}", username, dto);
         Trainee trainee = traineeService.update(username, dto);
         TraineeProfileResponseDto response = TraineeMapper.toDto(trainee);
@@ -70,11 +79,15 @@ public class TraineeController {
     })
     @PutMapping("/{username}/trainers")
     public ResponseEntity<List<TraineeTrainersResponseDto>> updateTraineeTrainers(
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
             @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("username") String username,
             @Parameter(description = "List of trainer usernames to assign", required = true)
             @RequestBody List<String> trainerUsernames
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("PUT /trainees/{}/trainers - Updating trainers: {}", username, trainerUsernames);
         List<Trainer> updatedTrainers = traineeService.updateTraineeTrainers(username, trainerUsernames);
         List<TraineeTrainersResponseDto> response = updatedTrainers.stream()
@@ -91,11 +104,15 @@ public class TraineeController {
     })
     @PatchMapping("/{username}")
     public ResponseEntity<Void> changeActive(
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
             @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("username") String username,
             @Parameter(description = "New active status", required = true)
             @RequestBody ActiveDto activeDto
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("PATCH /trainees/{} - Changing active status to {}", username, activeDto.getIsActive());
         traineeService.changeActiveByUsername(username, activeDto.getIsActive());
         log.info("Trainee {} active status updated", username);
@@ -109,9 +126,13 @@ public class TraineeController {
     })
     @DeleteMapping("/{username}")
     public ResponseEntity<Void> deleteTrainee(
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
             @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("username") String username
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("DELETE /trainees/{} - Deleting trainee", username);
         traineeService.deleteByUsername(username);
         log.info("Trainee {} deleted successfully", username);
