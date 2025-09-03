@@ -5,8 +5,13 @@ import com.epam.gymapp.entity.Trainee;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.mapper.TraineeMapper;
 import com.epam.gymapp.mapper.TrainerMapper;
+import com.epam.gymapp.service.AuthService;
 import com.epam.gymapp.service.TraineeService;
-import io.swagger.annotations.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -18,20 +23,25 @@ import java.util.List;
 @RestController
 @RequestMapping("api/v1/trainees")
 @RequiredArgsConstructor
-@Api(value = "Trainee Management", tags = "Trainee API")
+@Tag(name = "Trainee API", description = "Trainee Management")
 public class TraineeController {
     private final TraineeService traineeService;
+    private final AuthService authService;
 
-    @ApiOperation(value = "Get trainee by username", response = TraineeProfileResponseDto.class)
+    @Operation(summary = "Get trainee by username")
     @ApiResponses({
-            @ApiResponse(code = 200, message = "Successfully retrieved trainee"),
-            @ApiResponse(code = 404, message = "Trainee not found")
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved trainee"),
+            @ApiResponse(responseCode = "404", description = "Trainee not found")
     })
     @GetMapping("/{username}")
     public ResponseEntity<TraineeProfileResponseDto> getTrainee(
-            @ApiParam(value = "Username of the trainee", required = true)
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
+            @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("username") String username
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("GET /trainees/{} - Retrieving trainee profile", username);
         Trainee trainee = traineeService.selectByUsername(username);
         TraineeProfileResponseDto dto = TraineeMapper.toDto(trainee);
@@ -39,14 +49,22 @@ public class TraineeController {
         return ResponseEntity.ok(dto);
     }
 
-    @ApiOperation(value = "Update trainee profile", response = TraineeProfileResponseDto.class)
+    @Operation(summary = "Update trainee profile")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Trainee updated successfully"),
+            @ApiResponse(responseCode = "404", description = "Trainee not found")
+    })
     @PutMapping("/{username}")
     public ResponseEntity<TraineeProfileResponseDto> updateTrainee(
-            @ApiParam(value = "Username of the trainee", required = true)
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
+            @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("username") String username,
-            @ApiParam(value = "Updated trainee profile", required = true)
+            @Parameter(description = "Updated trainee profile", required = true)
             @RequestBody TraineeProfileRequestDto dto
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("PUT /trainees/{} - Updating trainee with data: {}", username, dto);
         Trainee trainee = traineeService.update(username, dto);
         TraineeProfileResponseDto response = TraineeMapper.toDto(trainee);
@@ -54,14 +72,22 @@ public class TraineeController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Update trainee's trainers", response = TraineeTrainersResponseDto.class, responseContainer = "List")
+    @Operation(summary = "Update trainee's trainers")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Trainee trainers updated successfully"),
+            @ApiResponse(responseCode = "404", description = "Trainee not found")
+    })
     @PutMapping("/{username}/trainers")
     public ResponseEntity<List<TraineeTrainersResponseDto>> updateTraineeTrainers(
-            @ApiParam(value = "Username of the trainee", required = true)
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
+            @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("username") String username,
-            @ApiParam(value = "List of trainer usernames to assign", required = true)
+            @Parameter(description = "List of trainer usernames to assign", required = true)
             @RequestBody List<String> trainerUsernames
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("PUT /trainees/{}/trainers - Updating trainers: {}", username, trainerUsernames);
         List<Trainer> updatedTrainers = traineeService.updateTraineeTrainers(username, trainerUsernames);
         List<TraineeTrainersResponseDto> response = updatedTrainers.stream()
@@ -71,30 +97,45 @@ public class TraineeController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Change active status of a trainee")
+    @Operation(summary = "Change active status of a trainee")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Trainee active status changed"),
+            @ApiResponse(responseCode = "404", description = "Trainee not found")
+    })
     @PatchMapping("/{username}")
     public ResponseEntity<Void> changeActive(
-            @ApiParam(value = "Username of the trainee", required = true)
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
+            @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("username") String username,
-            @ApiParam(value = "New active status", required = true)
+            @Parameter(description = "New active status", required = true)
             @RequestBody ActiveDto activeDto
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("PATCH /trainees/{} - Changing active status to {}", username, activeDto.getIsActive());
         traineeService.changeActiveByUsername(username, activeDto.getIsActive());
         log.info("Trainee {} active status updated", username);
         return ResponseEntity.ok().build();
     }
 
-    @ApiOperation(value = "Delete a trainee")
+    @Operation(summary = "Delete a trainee")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Trainee deleted successfully"),
+            @ApiResponse(responseCode = "404", description = "Trainee not found")
+    })
     @DeleteMapping("/{username}")
     public ResponseEntity<Void> deleteTrainee(
-            @ApiParam(value = "Username of the trainee", required = true)
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
+            @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("username") String username
     ) {
+        authService.authenticate(authUsername, authPassword);
+
         log.info("DELETE /trainees/{} - Deleting trainee", username);
         traineeService.deleteByUsername(username);
         log.info("Trainee {} deleted successfully", username);
         return ResponseEntity.ok().build();
     }
-
 }

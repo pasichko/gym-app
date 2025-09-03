@@ -1,4 +1,4 @@
-package gymapp.service.impl;
+package com.epam.gymapp.service.impl;
 
 import com.epam.gymapp.dto.rest.RegistrationTraineeRequestDto;
 import com.epam.gymapp.dto.rest.TraineeProfileRequestDto;
@@ -7,7 +7,6 @@ import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.exception.UserNotFoundException;
 import com.epam.gymapp.repo.TraineeRepository;
 import com.epam.gymapp.repo.TrainerRepository;
-import com.epam.gymapp.service.impl.TraineeServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,7 +17,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDate;
 import java.util.*;
 
-import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -58,7 +56,6 @@ class TraineeServiceImplTest {
         assertEquals(LocalDate.of(2000, 1, 1), result.getDateOfBirth());
     }
 
-
     @Test
     void testUpdate_ExistingUser() {
         String username = "johndoe";
@@ -81,7 +78,6 @@ class TraineeServiceImplTest {
         assertEquals(LocalDate.of(2001, 2, 2), result.getDateOfBirth());
         assertEquals("Street 2", result.getAddress());
     }
-
 
     @Test
     void testDeleteByUsername_Success() {

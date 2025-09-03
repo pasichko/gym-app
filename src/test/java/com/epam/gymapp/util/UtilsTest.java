@@ -1,6 +1,5 @@
-package gymapp.util;
+package com.epam.gymapp.util;
 
-import com.epam.gymapp.util.Utils;
 import org.junit.jupiter.api.RepeatedTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,17 +1,13 @@
-package gymapp.service.impl;
+package com.epam.gymapp.service.impl;
 
 import com.epam.gymapp.dto.rest.RegistrationTrainerRequestDto;
 import com.epam.gymapp.dto.rest.TrainerProfileRequestDto;
-import com.epam.gymapp.entity.Trainee;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.entity.TrainingType;
 import com.epam.gymapp.repo.TraineeRepository;
 import com.epam.gymapp.repo.TrainerRepository;
 import com.epam.gymapp.repo.TrainingTypeRepository;
-import com.epam.gymapp.service.impl.TrainerServiceImpl;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.TypedQuery;
-import jakarta.persistence.criteria.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

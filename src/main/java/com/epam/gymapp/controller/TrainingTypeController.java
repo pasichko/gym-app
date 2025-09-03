@@ -3,13 +3,18 @@ package com.epam.gymapp.controller;
 import com.epam.gymapp.dto.rest.TrainingTypeDto;
 import com.epam.gymapp.mapper.TrainingTypeMapper;
 import com.epam.gymapp.service.TrainingTypeService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import io.swagger.annotations.*;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -17,19 +22,15 @@ import java.util.List;
 @RestController
 @RequestMapping("api/v1/training-types")
 @RequiredArgsConstructor
-@Api(value = "Training Type Management", tags = "Training Type API")
+@Tag(name = "Training Type API", description = "Training Type Management")
 public class TrainingTypeController {
 
     private final TrainingTypeService trainingTypeService;
 
-    @ApiOperation(
-            value = "Get all training types",
-            notes = "Returns a list of all available training types",
-            response = TrainingTypeDto.class,
-            responseContainer = "List"
-    )
+    @Operation(summary = "Get all training types", description = "Returns a list of all available training types")
     @ApiResponses({
-            @ApiResponse(code = 200, message = "Successfully retrieved training types")
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved training types",
+                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = TrainingTypeDto.class))))
     })
     @GetMapping
     public ResponseEntity<List<TrainingTypeDto>> getTrainingTypes() {

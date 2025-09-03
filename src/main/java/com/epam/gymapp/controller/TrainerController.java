@@ -5,8 +5,15 @@ import com.epam.gymapp.dto.rest.TrainerProfileRequestDto;
 import com.epam.gymapp.dto.rest.TrainerProfileResponseDto;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.mapper.TrainerMapper;
+import com.epam.gymapp.service.AuthService;
 import com.epam.gymapp.service.TrainerService;
-import io.swagger.annotations.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -18,67 +25,85 @@ import java.util.List;
 @RestController
 @RequestMapping("api/v1/trainers")
 @RequiredArgsConstructor
-@Api(value = "Trainer Management", tags = "Trainer API")
+@Tag(name = "Trainer API", description = "Trainer Management")
 public class TrainerController {
+    private final AuthService authService;
     private final TrainerService trainerService;
 
-    @ApiOperation(value = "Get trainer by username", response = TrainerProfileResponseDto.class)
-    @ApiResponses({
-            @ApiResponse(code = 200, message = "Successfully retrieved trainer"),
-            @ApiResponse(code = 404, message = "Trainer not found")
-    })
+    @Operation(
+            summary = "Get trainer by username",
+            description = "Retrieve trainer profile by their username",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Successfully retrieved trainer",
+                            content = @Content(schema = @Schema(implementation = TrainerProfileResponseDto.class))),
+                    @ApiResponse(responseCode = "404", description = "Trainer not found")
+            }
+    )
     @GetMapping("/{username}")
     public ResponseEntity<TrainerProfileResponseDto> getTrainer(
-            @ApiParam(value = "Username of the trainer", required = true)
-            @PathVariable("username") String username) {
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
+            @Parameter(description = "Username of the trainer", required = true)
+            @PathVariable("username") String username
+    ) {
+        authService.authenticate(authUsername, authPassword);
 
         log.info("GET /trainers/{} - Retrieving trainer profile", username);
-
         Trainer trainer = trainerService.selectByUsername(username);
         TrainerProfileResponseDto dto = TrainerMapper.toDto(trainer);
-
         log.info("Trainer {} found and mapped to DTO", username);
-        return ResponseEntity.ok().body(dto);
+        return ResponseEntity.ok(dto);
     }
 
-    @ApiOperation(value = "Get trainers not assigned to a specific trainee", response = NotAssignedTrainerDto.class, responseContainer = "List")
-    @ApiResponses({
-            @ApiResponse(code = 200, message = "Successfully retrieved list of unassigned trainers"),
-            @ApiResponse(code = 404, message = "Trainee not found")
-    })
+    @Operation(
+            summary = "Get trainers not assigned to a specific trainee",
+            description = "Retrieve trainers that are not assigned to a given trainee",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Successfully retrieved list of unassigned trainers",
+                            content = @Content(array = @ArraySchema(schema = @Schema(implementation = NotAssignedTrainerDto.class)))),
+                    @ApiResponse(responseCode = "404", description = "Trainee not found")
+            }
+    )
     @GetMapping("/not-assigned/{traineeUsername}")
     public ResponseEntity<List<NotAssignedTrainerDto>> getNotAssignedTrainer(
-            @ApiParam(value = "Username of the trainee", required = true)
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
+            @Parameter(description = "Username of the trainee", required = true)
             @PathVariable("traineeUsername") String traineeUsername
     ) {
-        log.info("GET /trainers/not-assigned/{} - Fetching unassigned trainers", traineeUsername);
+        authService.authenticate(authUsername, authPassword);
 
+        log.info("GET /trainers/not-assigned/{} - Fetching unassigned trainers", traineeUsername);
         List<Trainer> notAssignedTrainers = trainerService.getNotAssignedTrainersByTraineeUsername(traineeUsername);
         List<NotAssignedTrainerDto> dtoList = TrainerMapper.toNotAssignedDto(notAssignedTrainers);
-
         log.info("Found {} unassigned trainers for trainee {}", dtoList.size(), traineeUsername);
-        return ResponseEntity.ok().body(dtoList);
+        return ResponseEntity.ok(dtoList);
     }
 
-    @ApiOperation(value = "Update trainer profile", response = TrainerProfileResponseDto.class)
-    @ApiResponses({
-            @ApiResponse(code = 200, message = "Trainer profile updated successfully"),
-            @ApiResponse(code = 404, message = "Trainer not found")
-    })
+    @Operation(
+            summary = "Update trainer profile",
+            description = "Update trainer details by username",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Trainer profile updated successfully",
+                            content = @Content(schema = @Schema(implementation = TrainerProfileResponseDto.class))),
+                    @ApiResponse(responseCode = "404", description = "Trainer not found")
+            }
+    )
     @PutMapping("/{username}")
     public ResponseEntity<TrainerProfileResponseDto> updateTrainer(
-            @ApiParam(value = "Username of the trainer", required = true)
+            @RequestHeader("X-Username") String authUsername,
+            @RequestHeader("X-Password") String authPassword,
+            @Parameter(description = "Username of the trainer", required = true)
             @PathVariable("username") String username,
-            @ApiParam(value = "Updated trainer profile", required = true)
+            @Parameter(description = "Updated trainer profile", required = true)
             @RequestBody TrainerProfileRequestDto dto
     ) {
-        log.info("PUT /trainers/{} - Updating trainer profile with data: {}", username, dto);
+        authService.authenticate(authUsername, authPassword);
 
+        log.info("PUT /trainers/{} - Updating trainer profile with data: {}", username, dto);
         Trainer trainer = trainerService.update(username, dto);
         TrainerProfileResponseDto response = TrainerMapper.toDto(trainer);
-
         log.info("Trainer {} updated successfully", username);
         return ResponseEntity.ok(response);
     }
-
 }
