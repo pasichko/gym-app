@@ -24,14 +24,9 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Training Type API", description = "Training Type Management")
 public class TrainingTypeController {
-
     private final TrainingTypeService trainingTypeService;
 
     @Operation(summary = "Get all training types", description = "Returns a list of all available training types")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successfully retrieved training types",
-                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = TrainingTypeDto.class))))
-    })
     @GetMapping
     public ResponseEntity<List<TrainingTypeDto>> getTrainingTypes() {
         log.info("Received GET request: /api/v1/training-types");

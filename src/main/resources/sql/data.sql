@@ -1,14 +1,14 @@
 INSERT INTO users (first_name, last_name, username, password, is_active) VALUES
-('Alice', 'Smith', 'Alice.Smith', 'pass1', true),
-('Bob', 'Johnson', 'Bob.Johnson', 'pass2', true),
-('Charlie', 'Lee', 'Charlie.Lee', 'pass3', true),
-('Diana', 'Miller', 'Diana.Miller', 'pass4', true),
-('Ethan', 'Brown', 'Ethan.Brown', 'pass5', false),
-('Fiona', 'Davis', 'Fiona.Davis', 'pass6', true),
-('George', 'Wilson', 'George.Wilson', 'pass7', true),
-('Hannah', 'Moore', 'Hannah.Moore', 'pass8', true),
-('Ian', 'Taylor', 'Ian.Taylor', 'pass9', true),
-('Julia', 'Anderson', 'Julia.Anderson', 'pass10', true);
+('Alice', 'Smith', 'Alice.Smith', '$2a$12$4.BIG0aEwSwYyyQ6gd249ObOaVKBY9/eRtntjzGqTxIeBWLhDnI8G', true),
+('Bob', 'Johnson', 'Bob.Johnson', '$2a$12$wVz13vAcmnCX.G1a2GG7uem8hgZmrXpVBE4OMu9ObI3JdqIl.q6Cu', true),
+('Charlie', 'Lee', 'Charlie.Lee', '$2a$12$UUPdrjxG0i7DAK9hyW8vdeKBEypW92R4VrE5Bkpbrh3oiBLeFdCxu', true),
+('Diana', 'Miller', 'Diana.Miller', '$2a$12$4eI4k9ITwPQ1Ap.QSouTieGm/yokYMnVwHhSDJJRxZlLK0pU1mLta', true),
+('Ethan', 'Brown', 'Ethan.Brown', '$2a$12$/O.L9eQ8owQCOJaU5XnMXes4Ll9/Uv.7YYE4RH3A1PS1LP8JRZ4si', false),
+('Fiona', 'Davis', 'Fiona.Davis', '$2a$12$K6ofLCIR8v2TbbrEGQKo.OWzCoR5.3lIRP7bc7PCpBgYys/45cfDu', true),
+('George', 'Wilson', 'George.Wilson', '$2a$12$1NtDasz8bYweKfHOF2TtFOiO8UG/V.0t82qpWi2mAR3KuK805hbQm', true),
+('Hannah', 'Moore', 'Hannah.Moore', '$2a$12$D8tAy23gzrryI.yQSUX5be.febaCpX35ZvpwpaVqLSHzD.UJ3AQ2e', true),
+('Ian', 'Taylor', 'Ian.Taylor', '$2a$12$bZ70i.USEl5yYyUcBbKTrOYgSuZUppe5FOXibRPsXG6N36Hg55vvS', true),
+('Julia', 'Anderson', 'Julia.Anderson', '$2a$12$BSzpyhOvfAcGjNq7SDk0BuGHKEv2ni84dAgMObGTneLLW32xtexUm', true);
 
 
 INSERT INTO training_type (name) VALUES

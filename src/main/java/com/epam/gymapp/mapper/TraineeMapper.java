@@ -31,10 +31,10 @@ public class TraineeMapper {
                 trainersList);
     }
 
-    public static RegistrationResponseDto toResponseDto(Trainee trainee) {
+    public static RegistrationResponseDto toResponseDto(String username, String rawPassword) {
         return new RegistrationResponseDto(
-                trainee.getUsername(),
-                trainee.getPassword()
+                username,
+                rawPassword
         );
     }
 }

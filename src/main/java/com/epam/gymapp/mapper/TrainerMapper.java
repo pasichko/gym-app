@@ -35,10 +35,10 @@ public class TrainerMapper {
                 .toList();
     }
 
-    public static RegistrationResponseDto toResponseDto(Trainer trainer) {
+    public static RegistrationResponseDto toResponseDto(String username, String password) {
         return new RegistrationResponseDto(
-                trainer.getUsername(),
-                trainer.getPassword()
+                username,
+                password
         );
     }
 

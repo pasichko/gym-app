@@ -10,6 +10,10 @@ import com.epam.gymapp.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,6 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Slf4j
 public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
 
     @Transactional
     @Override
@@ -31,12 +37,12 @@ public class AuthServiceImpl implements AuthService {
                     return new UserNotFoundException(dto.getUsername());
                 });
 
-        if (!user.getPassword().equals(dto.getOldPassword())) {
+        if (!passwordEncoder.matches(dto.getOldPassword(), user.getPassword())) {
             log.warn("Incorrect old password provided for user: {}", dto.getUsername());
             throw new BadCredentialsException();
         }
 
-        user.setPassword(dto.getNewPassword());
+        user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         log.info("Password changed successfully for user: {}", dto.getUsername());
     }
 
@@ -50,7 +56,7 @@ public class AuthServiceImpl implements AuthService {
                     return new UserNotFoundException(dto.getUsername());
                 });
 
-        if (!user.getPassword().equals(dto.getPassword())) {
+        if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
             log.warn("Login failed. Invalid password for user: {}", dto.getUsername());
             throw new BadCredentialsException();
         }
@@ -63,8 +69,14 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
 
-        if (!user.getPassword().equals(password)) {
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
+    }
+
+    public Authentication authenticateUser(String username, String password) {
+        return authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(username, password)
+        );
     }
 }
