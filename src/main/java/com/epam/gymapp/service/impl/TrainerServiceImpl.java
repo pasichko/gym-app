@@ -1,5 +1,6 @@
 package com.epam.gymapp.service.impl;
 
+import com.epam.gymapp.dto.rest.RegistrationResponseDto;
 import com.epam.gymapp.dto.rest.RegistrationTrainerRequestDto;
 import com.epam.gymapp.dto.rest.TrainerProfileRequestDto;
 import com.epam.gymapp.entity.Trainee;
@@ -7,6 +8,7 @@ import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.entity.TrainingType;
 import com.epam.gymapp.exception.SpecializationNotFoundException;
 import com.epam.gymapp.exception.UserNotFoundException;
+import com.epam.gymapp.mapper.TrainerMapper;
 import com.epam.gymapp.repo.TraineeRepository;
 import com.epam.gymapp.repo.TrainerRepository;
 import com.epam.gymapp.repo.TrainingTypeRepository;
@@ -17,6 +19,7 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,12 +34,13 @@ public class TrainerServiceImpl implements TrainerService {
     private final TrainerRepository trainerRepository;
     private final TraineeRepository traineeRepository;
     private final TrainingTypeRepository trainingTypeRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @PersistenceContext
     private EntityManager entityManager;
 
     @Override
-    public Trainer create(RegistrationTrainerRequestDto dto) {
+    public RegistrationResponseDto create(RegistrationTrainerRequestDto dto) {
         log.info("Creating trainer: {} {}", dto.getFirstName(), dto.getLastName());
 
         final String baseUsername = Utils.createUsername(dto.getFirstName(), dto.getLastName());
@@ -56,7 +60,9 @@ public class TrainerServiceImpl implements TrainerService {
         trainer.setUsername(username);
         trainer.setFirstName(dto.getFirstName());
         trainer.setLastName(dto.getLastName());
-        trainer.setPassword(Utils.generatePassword());
+
+        String newPassword = Utils.generatePassword();
+        trainer.setPassword(passwordEncoder.encode(newPassword));
 
         if (dto.getSpecId() != null) {
             log.debug("Fetching specialization by ID: {}", dto.getSpecId());
@@ -70,7 +76,7 @@ public class TrainerServiceImpl implements TrainerService {
 
         Trainer saved = trainerRepository.save(trainer);
         log.info("Trainer saved with username: {}", saved.getUsername());
-        return saved;
+        return TrainerMapper.toResponseDto(saved.getUsername(), newPassword);
     }
 
     @Transactional
@@ -136,7 +142,7 @@ public class TrainerServiceImpl implements TrainerService {
     public Trainer changePasswordByUsername(String username, String password) {
         log.info("Changing password for trainer: {}", username);
         Trainer trainer = selectByUsername(username);
-        trainer.setPassword(password);
+        trainer.setPassword(passwordEncoder.encode(password));
         return trainer;
     }
 

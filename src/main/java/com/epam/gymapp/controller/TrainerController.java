@@ -8,7 +8,6 @@ import com.epam.gymapp.mapper.TrainerMapper;
 import com.epam.gymapp.service.AuthService;
 import com.epam.gymapp.service.TrainerService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -16,8 +15,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -36,17 +39,19 @@ public class TrainerController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "Successfully retrieved trainer",
                             content = @Content(schema = @Schema(implementation = TrainerProfileResponseDto.class))),
+                    @ApiResponse(responseCode = "403", description = "Access denied"),
                     @ApiResponse(responseCode = "404", description = "Trainer not found")
             }
     )
     @GetMapping("/{username}")
     public ResponseEntity<TrainerProfileResponseDto> getTrainer(
-            @RequestHeader("X-Username") String authUsername,
-            @RequestHeader("X-Password") String authPassword,
-            @Parameter(description = "Username of the trainer", required = true)
+            @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable("username") String username
     ) {
-        authService.authenticate(authUsername, authPassword);
+        if (!userDetails.getUsername().equals(username)) {
+            log.warn("Access denied for user {} to GET /trainers/{}", userDetails.getUsername(), username);
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        }
 
         log.info("GET /trainers/{} - Retrieving trainer profile", username);
         Trainer trainer = trainerService.selectByUsername(username);
@@ -61,18 +66,15 @@ public class TrainerController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "Successfully retrieved list of unassigned trainers",
                             content = @Content(array = @ArraySchema(schema = @Schema(implementation = NotAssignedTrainerDto.class)))),
+                    @ApiResponse(responseCode = "403", description = "Access denied"),
                     @ApiResponse(responseCode = "404", description = "Trainee not found")
             }
     )
     @GetMapping("/not-assigned/{traineeUsername}")
     public ResponseEntity<List<NotAssignedTrainerDto>> getNotAssignedTrainer(
-            @RequestHeader("X-Username") String authUsername,
-            @RequestHeader("X-Password") String authPassword,
-            @Parameter(description = "Username of the trainee", required = true)
+            @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable("traineeUsername") String traineeUsername
     ) {
-        authService.authenticate(authUsername, authPassword);
-
         log.info("GET /trainers/not-assigned/{} - Fetching unassigned trainers", traineeUsername);
         List<Trainer> notAssignedTrainers = trainerService.getNotAssignedTrainersByTraineeUsername(traineeUsername);
         List<NotAssignedTrainerDto> dtoList = TrainerMapper.toNotAssignedDto(notAssignedTrainers);
@@ -86,19 +88,20 @@ public class TrainerController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "Trainer profile updated successfully",
                             content = @Content(schema = @Schema(implementation = TrainerProfileResponseDto.class))),
+                    @ApiResponse(responseCode = "403", description = "Access denied"),
                     @ApiResponse(responseCode = "404", description = "Trainer not found")
             }
     )
     @PutMapping("/{username}")
     public ResponseEntity<TrainerProfileResponseDto> updateTrainer(
-            @RequestHeader("X-Username") String authUsername,
-            @RequestHeader("X-Password") String authPassword,
-            @Parameter(description = "Username of the trainer", required = true)
+            @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable("username") String username,
-            @Parameter(description = "Updated trainer profile", required = true)
             @RequestBody TrainerProfileRequestDto dto
     ) {
-        authService.authenticate(authUsername, authPassword);
+        if (!userDetails.getUsername().equals(username)) {
+            log.warn("Access denied for user {} to PUT /trainers/{}", userDetails.getUsername(), username);
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        }
 
         log.info("PUT /trainers/{} - Updating trainer profile with data: {}", username, dto);
         Trainer trainer = trainerService.update(username, dto);

@@ -1,16 +1,19 @@
 package com.epam.gymapp.service.impl;
 
+import com.epam.gymapp.dto.rest.RegistrationResponseDto;
 import com.epam.gymapp.dto.rest.RegistrationTraineeRequestDto;
 import com.epam.gymapp.dto.rest.TraineeProfileRequestDto;
 import com.epam.gymapp.entity.Trainee;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.exception.UserNotFoundException;
+import com.epam.gymapp.mapper.TraineeMapper;
 import com.epam.gymapp.repo.TraineeRepository;
 import com.epam.gymapp.repo.TrainerRepository;
 import com.epam.gymapp.service.TraineeService;
 import com.epam.gymapp.util.Utils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,9 +34,10 @@ public class TraineeServiceImpl implements TraineeService {
     private final Map<String, Integer> usersWithSerialNumbers;
     private final TraineeRepository traineeRepository;
     private final TrainerRepository trainerRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
-    public Trainee create(RegistrationTraineeRequestDto dto) {
+    public RegistrationResponseDto create(RegistrationTraineeRequestDto dto) {
         log.info("Creating new Trainee with data: {}", dto);
 
         final String baseUsername = Utils.createUsername(dto.getFirstName(), dto.getLastName());
@@ -54,7 +58,9 @@ public class TraineeServiceImpl implements TraineeService {
         trainee.setFirstName(dto.getFirstName());
         trainee.setLastName(dto.getLastName());
         trainee.setAddress(dto.getAddress());
-        trainee.setPassword(Utils.generatePassword());
+
+        String newPassword = Utils.generatePassword();
+        trainee.setPassword(passwordEncoder.encode(newPassword));
 
         if (dto.getDateOfBirth() != null) {
             trainee.setDateOfBirth(LocalDate.parse(dto.getDateOfBirth(), formatter));
@@ -62,7 +68,8 @@ public class TraineeServiceImpl implements TraineeService {
 
         Trainee saved = traineeRepository.save(trainee);
         log.info("Saved new Trainee: {}", saved.getUsername());
-        return saved;
+
+        return TraineeMapper.toResponseDto(trainee.getUsername(), newPassword);
     }
 
     @Transactional
@@ -129,7 +136,7 @@ public class TraineeServiceImpl implements TraineeService {
     public Trainee changePasswordByUsername(String username, String password) {
         log.info("Changing password for Trainee: {}", username);
         Trainee trainee = selectByUsername(username);
-        trainee.setPassword(password);
+        trainee.setPassword(passwordEncoder.encode(password));
         log.debug("Password updated for {}", username);
         return trainee;
     }
