@@ -1,0 +1,54 @@
+init-data:
+  trainee: init-data/trainee.json
+  trainer: init-data/trainer.json
+
+spring:
+  cloud:
+    loadbalancer:
+      instances:
+        trainer-workload:
+          host: localhost
+          port: 8082
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+  profiles:
+    active: local
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, prometheus
+
+jwt:
+  secret: ${SECRET_KEY}
+  expiration: ${JWT_EXPIRATION}
+
+max-attempts: ${MAX_ATTEMPTS}
+block-time: ${BLOCK_TIME}
+
+resilience4j.circuitbreaker:
+  instances:
+    trainerWorkloadService:
+      failureRateThreshold: 50
+      slidingWindowSize: 5
+      minimumNumberOfCalls: 3
+      waitDurationInOpenState: 10s
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+      register-with-eureka: false
+      fetch-registry: true
