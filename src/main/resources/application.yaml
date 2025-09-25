@@ -52,3 +52,14 @@ eureka:
       defaultZone: http://localhost:8761/eureka/
       register-with-eureka: false
       fetch-registry: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      trainerWorkloadClient:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true

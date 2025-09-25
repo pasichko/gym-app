@@ -150,4 +150,18 @@ public class TrainingServiceImpl implements TrainingService {
         log.info("Found {} trainings for trainer {}", result.size(), username);
         return result;
     }
+
+    @Override
+    public void deleteTrainingById(Long id) {
+        if (!trainingRepository.existsById(id)) {
+            throw new IllegalArgumentException("Training with id " + id + " not found.");
+        }
+        trainingRepository.deleteById(id);
+    }
+
+    @Override
+    public Training getTrainingById(Long id) {
+        return trainingRepository.findById(id).orElseThrow(()
+                -> new IllegalArgumentException("Training with id " + id + " not found"));
+    }
 }

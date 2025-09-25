@@ -28,7 +28,6 @@ public class JwtUtils {
         return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
     }
 
-    // Генерация токена
     public String generateJwtToken(UserDetails userDetails) {
         return Jwts.builder()
                 .setSubject(userDetails.getUsername())
@@ -38,12 +37,10 @@ public class JwtUtils {
                 .compact();
     }
 
-    // Извлечение username
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    // Универсальный метод для извлечения любого claim
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
@@ -57,7 +54,6 @@ public class JwtUtils {
                 .getBody();
     }
 
-    // Проверка токена
     public boolean validateToken(String token, UserDetails userDetails) {
         String username = extractUsername(token);
         return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
@@ -68,12 +64,10 @@ public class JwtUtils {
         return expiration.before(new Date());
     }
 
-    // Извлечение даты истечения
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    // Возвращает Instant для blacklist
     public Instant getExpirationInstant(String token) {
         return extractExpiration(token).toInstant();
     }

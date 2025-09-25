@@ -2,17 +2,17 @@ package com.epam.trainerworkload.service;
 
 import com.epam.trainerworkload.dto.WorkloadRequest;
 import com.epam.trainerworkload.entity.TrainerWorkload;
-import com.epam.trainerworkload.repo.WorkloadRepository;
-import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.epam.trainerworkload.repo.InMemoryWorkloadRepository;
 import org.springframework.stereotype.Service;
 
 @Service
 public class WorkloadService {
-    @Autowired
-    private WorkloadRepository repository;
+    private final InMemoryWorkloadRepository repository;
 
-    @Transactional
+    public WorkloadService(InMemoryWorkloadRepository repository) {
+        this.repository = repository;
+    }
+
     public void updateWorkload(WorkloadRequest request) {
         String actionType = request.getActionType();
         int year = request.getTrainingDate().getYear();
@@ -33,6 +33,7 @@ public class WorkloadService {
         } else if (actionType.equalsIgnoreCase("DELETE")) {
             workload.setTotalDuration(Math.max(0, workload.getTotalDuration() - request.getTrainingDuration()));
         }
+
         repository.save(workload);
     }
 }

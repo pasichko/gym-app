@@ -13,7 +13,6 @@ public class WorkloadRequest {
     private LocalDate trainingDate;
     private int trainingDuration;
     private String actionType;
-
     public boolean getIsActive() {
         return isActive;
     }
