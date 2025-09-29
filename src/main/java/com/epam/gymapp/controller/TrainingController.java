@@ -9,6 +9,7 @@ import com.epam.gymapp.dto.rest.TrainingRequestDto;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.entity.Training;
 import com.epam.gymapp.mapper.TrainingMapper;
+import com.epam.gymapp.messaging.TrainerWorkloadProducer;
 import com.epam.gymapp.repo.TrainerRepository;
 import com.epam.gymapp.service.TrainingService;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
@@ -37,7 +38,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class TrainingController {
     private final TrainingService trainingService;
     private final TrainerRepository trainerRepository;
-    private final TrainerWorkloadClient trainerWorkloadClient;
+    private final TrainerWorkloadProducer trainerWorkloadProducer;
 
     @Operation(summary = "Get trainee training list by filters")
     @GetMapping("/trainee")
@@ -108,7 +109,7 @@ public class TrainingController {
             );
 
             String bearerToken = authorizationHeader;
-            trainerWorkloadClient.sendWorkload(workloadRequest, bearerToken);
+            trainerWorkloadProducer.sendWorkload(workloadRequest, bearerToken);
 
             return ResponseEntity.ok().build();
         } catch (IllegalArgumentException e) {
@@ -145,7 +146,8 @@ public class TrainingController {
 
             trainingService.deleteTrainingById(id);
 
-            trainerWorkloadClient.sendWorkload(workloadRequest, authorizationHeader);
+            String bearerToken = authorizationHeader;
+            trainerWorkloadProducer.sendWorkload(workloadRequest, bearerToken);
             return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
