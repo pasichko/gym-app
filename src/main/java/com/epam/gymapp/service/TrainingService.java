@@ -12,4 +12,6 @@ public interface TrainingService {
     List<Training> selectAll();
     List<Training> getTraineeTrainingListByUsernameAndCriteria(String username, TrainingDto filter);
     List<Training> getTrainerTrainingListByUsernameAndCriteria(String username, TrainingDto filter);
+    void deleteTrainingById(Long id);
+    Training getTrainingById(Long id);
 }

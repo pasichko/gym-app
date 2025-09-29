@@ -9,7 +9,7 @@ import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 @Configuration
 @PropertySources({
         @PropertySource("classpath:env.properties"),
-        @PropertySource("classpath:application.properties")
+        @PropertySource("classpath:application.yaml")
 })
 public class PropertiesConfig {
 
