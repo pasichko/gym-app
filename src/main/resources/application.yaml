@@ -3,6 +3,10 @@ init-data:
   trainer: init-data/trainer.json
 
 spring:
+  activemq:
+    broker-url: ${ACTIVEMQ_URL}
+    user: ${ACTIVEMQ_USER}
+    password: ${ACTIVEMQ_PASSWORD}
   cloud:
     loadbalancer:
       instances:
@@ -63,3 +67,7 @@ resilience4j:
         minimumNumberOfCalls: 5
         permittedNumberOfCallsInHalfOpenState: 3
         automaticTransitionFromOpenToHalfOpenEnabled: true
+
+training:
+  workload:
+    queue: training.workload.queue
