@@ -3,6 +3,7 @@ package com.epam.trainerworkload.controller;
 import com.epam.trainerworkload.dto.WorkloadRequest;
 import com.epam.trainerworkload.service.WorkloadService;
 import com.epam.trainerworkload.util.JwtUtils;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +28,7 @@ public class WorkloadController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> handleWorkload(@RequestBody WorkloadRequest request,
+    public ResponseEntity<Void> handleWorkload(@Valid @RequestBody WorkloadRequest request,
                                                @RequestHeader("Authorization") String bearerToken) {
         log.info("Received Authorization token: {}", bearerToken);
 

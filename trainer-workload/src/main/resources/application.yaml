@@ -1,4 +1,7 @@
 spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/workloaddb
   activemq:
     broker-url: ${ACTIVEMQ_URL}
     user: ${ACTIVEMQ_USER}
@@ -14,7 +17,6 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-
 
 management:
   endpoints:
