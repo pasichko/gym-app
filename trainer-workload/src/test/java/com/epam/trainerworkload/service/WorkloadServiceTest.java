@@ -2,6 +2,7 @@ package com.epam.trainerworkload.service;
 
 import com.epam.trainerworkload.dto.WorkloadRequest;
 import com.epam.trainerworkload.document.TrainerWorkload;
+import com.epam.trainerworkload.entity.Action;
 import com.epam.trainerworkload.repo.TrainerWorkloadRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,7 +36,7 @@ class WorkloadServiceTest {
         request.setActive(true);
         request.setTrainingDate(LocalDate.of(2025, 10, 3));
         request.setTrainingDuration(60L);
-        request.setActionType("ADD");
+        request.setActionType(Action.ADD);
     }
 
 
@@ -73,7 +74,7 @@ class WorkloadServiceTest {
 
         when(repository.findByTrainerUsername("john123")).thenReturn(Optional.of(existing));
 
-        request.setActionType("DELETE");
+        request.setActionType(Action.DELETE);
         request.setTrainingDuration(40L);
 
         workloadService.updateWorkload(request);

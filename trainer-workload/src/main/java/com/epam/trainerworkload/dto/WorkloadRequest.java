@@ -1,5 +1,6 @@
 package com.epam.trainerworkload.dto;
 
+import com.epam.trainerworkload.entity.Action;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -22,8 +23,8 @@ public class WorkloadRequest {
     @PositiveOrZero
     @NotNull
     private Long trainingDuration;
-    @NotBlank
-    private String actionType;
+    @NotNull
+    private Action actionType;
 
     public boolean getIsActive() {
         return isActive;

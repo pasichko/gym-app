@@ -1,7 +1,7 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://localhost:27017/workloaddb
+      uri: mongodb://root:secret@localhost:27017/workloaddb?authSource=admin
   activemq:
     broker-url: ${ACTIVEMQ_URL}
     user: ${ACTIVEMQ_USER}

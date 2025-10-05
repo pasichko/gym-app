@@ -1,11 +1,11 @@
 package com.epam.gymapp.controller;
 
-import com.epam.gymapp.client.TrainerWorkloadClient;
 import com.epam.gymapp.dto.TrainingDto;
 import com.epam.gymapp.dto.WorkloadRequest;
 import com.epam.gymapp.dto.rest.TraineeTrainingResponseDto;
 import com.epam.gymapp.dto.rest.TrainerTrainingResponseDto;
 import com.epam.gymapp.dto.rest.TrainingRequestDto;
+import com.epam.gymapp.entity.Action;
 import com.epam.gymapp.entity.Trainer;
 import com.epam.gymapp.entity.Training;
 import com.epam.gymapp.mapper.TrainingMapper;
@@ -105,7 +105,7 @@ public class TrainingController {
                     true,
                     date,
                     dto.getDuration(),
-                    "ADD"
+                    Action.ADD
             );
 
             String bearerToken = authorizationHeader;
@@ -141,7 +141,7 @@ public class TrainingController {
                     true,
                     training.getDate(),
                     training.getDuration(),
-                    "DELETE"
+                    Action.DELETE
             );
 
             trainingService.deleteTrainingById(id);

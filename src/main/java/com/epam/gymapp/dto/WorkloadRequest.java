@@ -1,5 +1,6 @@
 package com.epam.gymapp.dto;
 
+import com.epam.gymapp.entity.Action;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -14,7 +15,7 @@ public class WorkloadRequest {
     private boolean isActive;
     private LocalDate trainingDate;
     private int trainingDuration;
-    private String actionType;
+    private Action actionType;
 
     public boolean getIsActive() {
         return isActive;

@@ -34,4 +34,5 @@ build/
 .DS_Store
 
 ### Env vars ###
+src/main/resources/env.properties
 env.properties
