@@ -1,7 +1,7 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://root:secret@localhost:27017/workloaddb?authSource=admin
+      uri: ${MONGODB_URI}
   activemq:
     broker-url: ${ACTIVEMQ_URL}
     user: ${ACTIVEMQ_USER}
@@ -10,9 +10,9 @@ spring:
     name: trainer-workload
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5432/gym_app_db
-    username: vladyslav
-    password: pasi216yeye
+    url: ${POSTGRES_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
   jpa:
     properties:
       hibernate:
@@ -26,6 +26,7 @@ management:
 
 server:
   port: 8082
+
 eureka:
   client:
     serviceUrl:
