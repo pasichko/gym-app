@@ -1,101 +1,112 @@
 package com.epam.trainerworkload.service;
 
 import com.epam.trainerworkload.dto.WorkloadRequest;
-import com.epam.trainerworkload.entity.TrainerWorkload;
-import com.epam.trainerworkload.repo.InMemoryWorkloadRepository;
+import com.epam.trainerworkload.document.TrainerWorkload;
+import com.epam.trainerworkload.entity.Action;
+import com.epam.trainerworkload.repo.TrainerWorkloadRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.time.LocalDate;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 class WorkloadServiceTest {
-    private InMemoryWorkloadRepository repository;
-    private WorkloadService service;
+    @Mock
+    private TrainerWorkloadRepository repository;
+
+    @InjectMocks
+    private WorkloadService workloadService;
+
+    private WorkloadRequest request;
 
     @BeforeEach
     void setUp() {
-        repository = mock(InMemoryWorkloadRepository.class);
-        service = new WorkloadService(repository);
-    }
+        MockitoAnnotations.openMocks(this);
 
-    @Test
-    void updateWorkload_addNewTraining_shouldCreateNewWorkload() {
-        WorkloadRequest request = new WorkloadRequest();
-        request.setTrainerUsername("trainer1");
+        request = new WorkloadRequest();
+        request.setTrainerUsername("john123");
         request.setTrainerFirstName("John");
         request.setTrainerLastName("Doe");
         request.setActive(true);
-        request.setTrainingDate(LocalDate.of(2025, 9, 29));
-        request.setTrainingDuration(2);
-        request.setActionType("ADD");
+        request.setTrainingDate(LocalDate.of(2025, 10, 3));
+        request.setTrainingDuration(60L);
+        request.setActionType(Action.ADD);
+    }
 
-        when(repository.findByTrainerUsernameAndYearAndMonth("trainer1", 2025, 9))
-                .thenReturn(Optional.empty());
 
-        service.updateWorkload(request);
+    @Test
+    void shouldIncreaseDurationWhenMonthAlreadyExists() {
+        TrainerWorkload existing = new TrainerWorkload();
+        existing.setTrainerUsername("john123");
+        TrainerWorkload.YearSummary ys = new TrainerWorkload.YearSummary();
+        ys.setYear(2025);
+        TrainerWorkload.MonthSummary ms = new TrainerWorkload.MonthSummary();
+        ms.setMonth(10);
+        ms.setTotalDuration(30L);
+        ys.getMonths().add(ms);
+        existing.getYears().add(ys);
 
-        verify(repository, times(1)).save(argThat(workload ->
-                workload.getTrainerUsername().equals("trainer1") &&
-                        workload.getYear() == 2025 &&
-                        workload.getMonth() == 9 &&
-                        workload.getTotalDuration() == 2
-        ));
+        when(repository.findByTrainerUsername("john123")).thenReturn(Optional.of(existing));
+
+        workloadService.updateWorkload(request);
+
+        assertThat(ms.getTotalDuration()).isEqualTo(90L);
+        verify(repository).save(existing);
     }
 
     @Test
-    void updateWorkload_addToExistingWorkload_shouldIncreaseDuration() {
-        WorkloadRequest request = new WorkloadRequest();
-        request.setTrainerUsername("trainer1");
-        request.setTrainingDuration(3);
-        request.setActionType("ADD");
-        request.setTrainingDate(LocalDate.of(2025, 9, 29));
+    void shouldDecreaseDurationWhenActionIsDelete() {
+        TrainerWorkload existing = new TrainerWorkload();
+        existing.setTrainerUsername("john123");
+        TrainerWorkload.YearSummary ys = new TrainerWorkload.YearSummary();
+        ys.setYear(2025);
+        TrainerWorkload.MonthSummary ms = new TrainerWorkload.MonthSummary();
+        ms.setMonth(10);
+        ms.setTotalDuration(100L);
+        ys.getMonths().add(ms);
+        existing.getYears().add(ys);
 
-        TrainerWorkload existing = new TrainerWorkload("trainer1", "John", "Doe", true, 2025, 9, 5);
+        when(repository.findByTrainerUsername("john123")).thenReturn(Optional.of(existing));
 
-        when(repository.findByTrainerUsernameAndYearAndMonth("trainer1", 2025, 9))
-                .thenReturn(Optional.of(existing));
+        request.setActionType(Action.DELETE);
+        request.setTrainingDuration(40L);
 
-        service.updateWorkload(request);
+        workloadService.updateWorkload(request);
 
-        verify(repository).save(argThat(workload -> workload.getTotalDuration() == 8));
+        assertThat(ms.getTotalDuration()).isEqualTo(60L);
+        verify(repository).save(existing);
     }
 
     @Test
-    void updateWorkload_deleteFromExistingWorkload_shouldDecreaseDuration() {
-        WorkloadRequest request = new WorkloadRequest();
-        request.setTrainerUsername("trainer1");
-        request.setTrainingDuration(2);
-        request.setActionType("DELETE");
-        request.setTrainingDate(LocalDate.of(2025, 9, 29));
+    void shouldAddNewMonthIfNotExists() {
+        TrainerWorkload existing = new TrainerWorkload();
+        existing.setTrainerUsername("john123");
+        TrainerWorkload.YearSummary ys = new TrainerWorkload.YearSummary();
+        ys.setYear(2025);
+        existing.getYears().add(ys);
+        when(repository.findByTrainerUsername("john123")).thenReturn(Optional.of(existing));
 
-        TrainerWorkload existing = new TrainerWorkload("trainer1", "John", "Doe", true, 2025, 9, 5);
+        workloadService.updateWorkload(request);
 
-        when(repository.findByTrainerUsernameAndYearAndMonth("trainer1", 2025, 9))
-                .thenReturn(Optional.of(existing));
-
-        service.updateWorkload(request);
-
-        verify(repository).save(argThat(workload -> workload.getTotalDuration() == 3));
+        assertThat(ys.getMonths()).hasSize(1);
+        assertThat(ys.getMonths().get(0).getMonth()).isEqualTo(10);
+        verify(repository).save(existing);
     }
 
     @Test
-    void updateWorkload_deleteMoreThanExisting_shouldNotGoBelowZero() {
-        WorkloadRequest request = new WorkloadRequest();
-        request.setTrainerUsername("trainer1");
-        request.setTrainingDuration(10);
-        request.setActionType("DELETE");
-        request.setTrainingDate(LocalDate.of(2025, 9, 29));
-
-        TrainerWorkload existing = new TrainerWorkload("trainer1", "John", "Doe", true, 2025, 9, 5);
-
-        when(repository.findByTrainerUsernameAndYearAndMonth("trainer1", 2025, 9))
-                .thenReturn(Optional.of(existing));
-
-        service.updateWorkload(request);
-
-        verify(repository).save(argThat(workload -> workload.getTotalDuration() == 0));
+    void shouldAddNewYearIfNotExists() {
+        TrainerWorkload existing = new TrainerWorkload();
+        existing.setTrainerUsername("john123");
+        when(repository.findByTrainerUsername("john123")).thenReturn(Optional.of(existing));
+        workloadService.updateWorkload(request);
+        assertThat(existing.getYears()).hasSize(1);
+        assertThat(existing.getYears().get(0).getYear()).isEqualTo(2025);
+        verify(repository).save(existing);
     }
 }
