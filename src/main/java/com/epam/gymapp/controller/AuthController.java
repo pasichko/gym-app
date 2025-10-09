@@ -7,6 +7,7 @@ import com.epam.gymapp.service.impl.AuthServiceImpl;
 import com.epam.gymapp.service.impl.JwtBlackListServiceImpl;
 import com.epam.gymapp.service.impl.LoginAttemptServiceImpl;
 import com.epam.gymapp.util.JwtUtils;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -87,7 +88,7 @@ public class AuthController {
     @PostMapping("/registration/trainer")
     public ResponseEntity<RegistrationResponseDto> registerTrainer(
             @Parameter(description = "Trainer registration DTO", required = true)
-            @RequestBody RegistrationTrainerRequestDto dto) {
+            @Valid @RequestBody RegistrationTrainerRequestDto dto) {
         RegistrationResponseDto responseDto = trainerService.create(dto);
         log.info("Registering new trainer: {}", responseDto.getUsername());
         log.info("Trainer {} registered successfully", responseDto.getUsername());
