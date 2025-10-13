@@ -14,6 +14,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
@@ -23,12 +24,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 class TrainerControllerTest {
-
     @Autowired
     private MockMvc mockMvc;
 
     @MockBean
     private TrainerService trainerService;
+
+    @MockBean
+    private UserDetailsService userDetailsService;
 
     @Autowired
     private JwtUtils jwtUtils;
@@ -43,6 +46,8 @@ class TrainerControllerTest {
                 .password("password")
                 .roles("USER")
                 .build();
+
+        when(userDetailsService.loadUserByUsername(username)).thenReturn(userDetails);
 
         jwtToken = jwtUtils.generateJwtToken(userDetails);
     }

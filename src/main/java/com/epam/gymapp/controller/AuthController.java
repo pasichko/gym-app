@@ -77,7 +77,7 @@ public class AuthController {
     @PostMapping("/registration/trainee")
     public ResponseEntity<RegistrationResponseDto> registerTrainee(
             @Parameter(description = "Trainee registration DTO", required = true)
-            @RequestBody RegistrationTraineeRequestDto dto) {
+            @Valid @RequestBody RegistrationTraineeRequestDto dto) {
         RegistrationResponseDto responseDto = traineeService.create(dto);
         log.info("Registering new trainee: {}", responseDto.getUsername());
         log.info("Trainee {} registered successfully", responseDto.getUsername());

@@ -41,4 +41,6 @@ public class GlobalExceptionHandler {
         body.put("error", ex.getMessage());
         return ResponseEntity.badRequest().body(body);
     }
+
+
 }

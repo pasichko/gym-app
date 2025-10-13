@@ -1,4 +1,4 @@
-package com.epam.gymapp.bdd.auth.steps;
+package com.epam.gymapp.bdd.steps;
 
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
