@@ -32,16 +32,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 public class ItTrainingControllerTest {
     @Autowired
     private MockMvc mockMvc;
-
     @Autowired
     private WebApplicationContext applicationContext;
-
     @Autowired
     private ObjectMapper objectMapper;
-
     @Autowired
     private TrainerRepository trainerRepository;
-
     private static final String TRAINEE_USERNAME = "Alice.Smith";
     private static final String TRAINER_USERNAME = "Bob.Johnson";
 
