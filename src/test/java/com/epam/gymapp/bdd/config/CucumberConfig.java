@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
 @CucumberContextConfiguration
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ComponentScan(basePackages = "com.epam.gymapp")
 @EnableAutoConfiguration
@@ -31,10 +31,6 @@ public class CucumberConfig {
     private LoginAttemptServiceImpl loginAttemptServiceImpl;
     @MockBean
     private TraineeServiceImpl traineeService;
-    @MockBean
-    private TrainerServiceImpl trainerService;
-    @MockBean
-    private TrainingServiceImpl trainingService;
     @MockBean
     private TrainerRepository trainerRepository;
     @MockBean
