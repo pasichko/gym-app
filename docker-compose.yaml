@@ -1,24 +1,101 @@
 version: '3.9'
 
 services:
-  postgres:
-    image: 'postgres:latest'
-    container_name: 'postgres'
+  eureka-server:
+    networks:
+      - app-net
+    image: eureka-server:latest
+    build:
+      context: ./eureka-server
+    ports:
+      - "8761:8761"
     environment:
-      - POSTGRES_USER=vladyslav
-      - POSTGRES_PASSWORD=pasi216yeye
-      - POSTGRES_DB=gym_app_db
+      - EUREKA_CLIENT_REGISTER_WITH_EUREKA=false
+      - EUREKA_CLIENT_FETCH_REGISTRY=false
+      - EUREKA_SERVER_ENABLE_SELF_PRESERVATION=false
+
+  trainer-workload:
+    networks:
+      - app-net
+    build:
+      context: ./trainer-workload
+    image: trainer-workload:latest
+    environment:
+      - INTEGRATION_ENABLED=true
+      - POSTGRES_URL=jdbc:postgresql://postgres:5432/mydatabase
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=secret
+      - MONGODB_URI=mongodb://root:secret@mongodb:27017/mydatabase?authSource=admin
+      - ACTIVEMQ_URL=tcp://activemq:61616
+      - ACTIVEMQ_USER=admin
+      - ACTIVEMQ_PASSWORD=admin
+      - SECRET_KEY=ваш_секрет
+      - JWT_EXPIRATION=36000000
+      - EUREKA_URI=http://eureka-server:8761/eureka
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres
+      - mongodb
+      - activemq
+      - eureka-server
+
+  gym-app:
+    networks:
+      - app-net
+    build:
+      context: .
+    image: gym-app:latest
+    environment:
+      - INTEGRATION_ENABLED=true
+      - POSTGRES_URL=jdbc:postgresql://postgres:5432/mydatabase
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=mydatabase
+      - MONGO_INITDB_DATABASE=mydatabase
+      - MONGO_INITDB_ROOT_PASSWORD=secret
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - ACTIVEMQ_USER=admin
+      - ACTIVEMQ_PASSWORD=admin
+      - ACTIVEMQ_URL=tcp://activemq:61616
+      - EUREKA_URI=http://eureka-server:8761/eureka
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - mongodb
+      - activemq
+      - eureka-server
+
+  postgres:
+    networks:
+      - app-net
+    image: 'postgres:latest'
+    environment:
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=mydatabase
     ports:
       - "5432:5432"
+
   activemq:
+    networks:
+      - app-net
     image: 'apache/activemq-classic:latest'
     ports:
       - '61616:61616'
+
   mongodb:
+    networks:
+      - app-net
     image: 'mongo:latest'
     environment:
-      - MONGO_INITDB_DATABASE=${MONGO_INITDB_DATABASE}
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
-      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
+      - MONGO_INITDB_DATABASE=mydatabase
+      - MONGO_INITDB_ROOT_PASSWORD=secret
+      - MONGO_INITDB_ROOT_USERNAME=root
     ports:
       - '27017:27017'
+
+networks:
+  app-net:
+    driver: bridge

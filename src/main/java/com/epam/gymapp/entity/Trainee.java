@@ -23,6 +23,7 @@ public class Trainee extends User{
     private String address;
 
     @OneToMany(mappedBy = "trainee", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @ToString.Exclude
     private Set<Training> trainings;
 
     @ManyToMany(fetch = FetchType.EAGER)
