@@ -11,6 +11,7 @@ import com.epam.gymapp.repo.TraineeRepository;
 import com.epam.gymapp.repo.TrainerRepository;
 import com.epam.gymapp.service.TraineeService;
 import com.epam.gymapp.util.Utils;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -40,36 +42,56 @@ public class TraineeServiceImpl implements TraineeService {
     public RegistrationResponseDto create(RegistrationTraineeRequestDto dto) {
         log.info("Creating new Trainee with data: {}", dto);
 
-        final String baseUsername = Utils.createUsername(dto.getFirstName(), dto.getLastName());
-        String username = baseUsername;
-
-        if (usersWithSerialNumbers.containsKey(username)) {
-            int serial = usersWithSerialNumbers.get(username) + 1;
-            usersWithSerialNumbers.put(username, serial);
-            username = baseUsername + serial;
-            log.debug("Username exists, new generated username: {}", username);
-        } else {
-            usersWithSerialNumbers.put(username, 0);
-            log.debug("Username is unique, assigned: {}", username);
+        if (dto.getFirstName() == null || dto.getFirstName().isBlank()) {
+            log.error("Missing firstName");
+            throw new IllegalArgumentException("Missing firstName");
+        }
+        if (dto.getLastName() == null || dto.getLastName().isBlank()) {
+            log.error("Missing lastName");
+            throw new IllegalArgumentException("Missing lastName");
         }
 
-        Trainee trainee = new Trainee();
-        trainee.setUsername(username);
-        trainee.setFirstName(dto.getFirstName());
-        trainee.setLastName(dto.getLastName());
-        trainee.setAddress(dto.getAddress());
+        try {
+            final String baseUsername = Utils.createUsername(dto.getFirstName(), dto.getLastName());
+            String username = baseUsername;
 
-        String newPassword = Utils.generatePassword();
-        trainee.setPassword(passwordEncoder.encode(newPassword));
+            if (usersWithSerialNumbers.containsKey(username)) {
+                int serial = usersWithSerialNumbers.get(username) + 1;
+                usersWithSerialNumbers.put(username, serial);
+                username = baseUsername + serial;
+                log.debug("Username exists, new generated username: {}", username);
+            } else {
+                usersWithSerialNumbers.put(username, 0);
+                log.debug("Username is unique, assigned: {}", username);
+            }
 
-        if (dto.getDateOfBirth() != null) {
-            trainee.setDateOfBirth(LocalDate.parse(dto.getDateOfBirth(), formatter));
+            Trainee trainee = new Trainee();
+            trainee.setUsername(username);
+            trainee.setFirstName(dto.getFirstName());
+            trainee.setLastName(dto.getLastName());
+            trainee.setAddress(dto.getAddress());
+
+            String newPassword = Utils.generatePassword();
+            trainee.setPassword(passwordEncoder.encode(newPassword));
+
+            if (dto.getDateOfBirth() != null && !dto.getDateOfBirth().isBlank()) {
+                try {
+                    trainee.setDateOfBirth(LocalDate.parse(dto.getDateOfBirth(), formatter));
+                } catch (DateTimeParseException e) {
+                    log.error("Invalid date format: {}", dto.getDateOfBirth(), e);
+                    throw new IllegalArgumentException("Invalid date format, expected yyyy-MM-dd");
+                }
+            }
+
+            Trainee saved = traineeRepository.save(trainee);
+            log.info("Saved new Trainee: {}", saved.getUsername());
+
+            return TraineeMapper.toResponseDto(saved.getUsername(), newPassword);
+
+        } catch (Exception e) {
+            log.error("Failed to create trainee", e);
+            throw new RuntimeException("Could not create trainee", e);
         }
-
-        Trainee saved = traineeRepository.save(trainee);
-        log.info("Saved new Trainee: {}", saved.getUsername());
-
-        return TraineeMapper.toResponseDto(trainee.getUsername(), newPassword);
     }
 
     @Transactional

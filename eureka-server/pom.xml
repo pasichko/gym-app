@@ -51,6 +51,10 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <dependency>
+                <groupId>com.netflix.eventbus</groupId>
+                <artifactId>netflix-eventbus</artifactId>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
