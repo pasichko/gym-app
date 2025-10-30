@@ -1,6 +1,15 @@
 version: '3.9'
 
 services:
+  postgres:
+    image: 'postgres:latest'
+    container_name: 'postgres'
+    environment:
+      - POSTGRES_USER=vladyslav
+      - POSTGRES_PASSWORD=pasi216yeye
+      - POSTGRES_DB=gym_app_db
+    ports:
+      - "5432:5432"
   activemq:
     image: 'apache/activemq-classic:latest'
     ports:
