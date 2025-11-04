@@ -20,18 +20,10 @@ services:
     build:
       context: ./trainer-workload
     image: trainer-workload:latest
+    env_file:
+      - ./env.properties
     environment:
-      - INTEGRATION_ENABLED=true
-      - POSTGRES_URL=jdbc:postgresql://postgres:5432/mydatabase
-      - POSTGRES_USER=myuser
-      - POSTGRES_PASSWORD=secret
-      - MONGODB_URI=mongodb://root:secret@mongodb:27017/mydatabase?authSource=admin
-      - ACTIVEMQ_URL=tcp://activemq:61616
-      - ACTIVEMQ_USER=admin
-      - ACTIVEMQ_PASSWORD=admin
-      - SECRET_KEY=ваш_секрет
-      - JWT_EXPIRATION=36000000
-      - EUREKA_URI=http://eureka-server:8761/eureka
+      - EUREKA_URI=${EUREKA_URI}
     ports:
       - "8082:8082"
     depends_on:
@@ -46,19 +38,10 @@ services:
     build:
       context: .
     image: gym-app:latest
+    env_file:
+      - ./env.properties
     environment:
-      - INTEGRATION_ENABLED=true
-      - POSTGRES_URL=jdbc:postgresql://postgres:5432/mydatabase
-      - POSTGRES_USER=myuser
-      - POSTGRES_PASSWORD=secret
-      - POSTGRES_DB=mydatabase
-      - MONGO_INITDB_DATABASE=mydatabase
-      - MONGO_INITDB_ROOT_PASSWORD=secret
-      - MONGO_INITDB_ROOT_USERNAME=root
-      - ACTIVEMQ_USER=admin
-      - ACTIVEMQ_PASSWORD=admin
-      - ACTIVEMQ_URL=tcp://activemq:61616
-      - EUREKA_URI=http://eureka-server:8761/eureka
+      - EUREKA_URI=${EUREKA_URI}
     ports:
       - "8080:8080"
     depends_on:
@@ -71,10 +54,8 @@ services:
     networks:
       - app-net
     image: 'postgres:latest'
-    environment:
-      - POSTGRES_USER=myuser
-      - POSTGRES_PASSWORD=secret
-      - POSTGRES_DB=mydatabase
+    env_file:
+      - ./env.properties
     ports:
       - "5432:5432"
 
@@ -82,6 +63,8 @@ services:
     networks:
       - app-net
     image: 'apache/activemq-classic:latest'
+    env_file:
+      - ./env.properties
     ports:
       - '61616:61616'
 
@@ -89,10 +72,8 @@ services:
     networks:
       - app-net
     image: 'mongo:latest'
-    environment:
-      - MONGO_INITDB_DATABASE=mydatabase
-      - MONGO_INITDB_ROOT_PASSWORD=secret
-      - MONGO_INITDB_ROOT_USERNAME=root
+    env_file:
+      - ./env.properties
     ports:
       - '27017:27017'
 
