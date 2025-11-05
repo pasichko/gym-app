@@ -22,10 +22,12 @@ public class Training {
 
     @ManyToOne
     @JoinColumn(name = "trainee_id")
+    @ToString.Exclude
     private Trainee trainee;
 
     @ManyToOne
     @JoinColumn(name = "trainer_id")
+    @ToString.Exclude
     private Trainer trainer;
 
     @NotNull

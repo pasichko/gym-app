@@ -1,25 +1,17 @@
-# ===================================================================
-# ОБЩИЕ НАСТРОЙКИ (для всех профилей)
-# ===================================================================
 spring:
   application:
-    name: gym-application # Рекомендую задать имя приложению
-  # Общие настройки для PostgreSQL
+    name: gym-application
   datasource:
     driver-class-name: org.postgresql.Driver
-  # Общие настройки для JPA/Hibernate
   jpa:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-  # Настройки для JSON-сериализации
   jackson:
     default-property-inclusion: non_null
-  # Активируем профиль 'local' по умолчанию для работы с Docker Compose
   profiles:
     active: local
 
-# Настройки для Actuator (мониторинг)
 management:
   endpoint:
     health:
@@ -30,21 +22,19 @@ management:
       exposure:
         include: health, info, metrics, prometheus
 
-# Загрузка начальных данных
+
 init-data:
   trainee: init-data/trainee.json
   trainer: init-data/trainer.json
 
-# Настройки безопасности JWT
 jwt:
   secret: ${SECRET_KEY}
   expiration: ${JWT_EXPIRATION}
 
-# Настройки механизма блокировки
+
 max-attempts: ${MAX_ATTEMPTS}
 block-time: ${BLOCK_TIME}
 
-# Настройки Circuit Breaker для отказоустойчивости
 resilience4j:
   circuitbreaker:
     instances:
@@ -56,64 +46,37 @@ resilience4j:
         permittedNumberOfCallsInHalfOpenState: 3
         automaticTransitionFromOpenToHalfOpenEnabled: true
 
-# Настройки для очереди ActiveMQ
 training:
   workload:
     queue: training.workload.queue
 
 ---
-# ===================================================================
-# ПРОФИЛЬ 'local' (для локальной разработки с Docker Compose)
-# ===================================================================
+
 spring:
   config:
     activate:
       on-profile: local
-  # Подключаемся к контейнерам из docker-compose
   datasource:
-    url: jdbc:postgresql://localhost:5432/${POSTGRES_DB}
+    url: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
   data:
     mongodb:
-      uri: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@localhost:27017/${MONGO_INITDB_DATABASE}?authSource=admin
-  activemq:
-    broker-url: tcp://localhost:61616
-    user: # если есть, например, admin
-    password: # если есть, например, admin
+      uri: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/${MONGO_INITDB_DATABASE}?authSource=admin
+    activemq:
+      broker-url: tcp://activemq:61616
   jpa:
-    show-sql: true # Включаем логирование SQL-запросов
+    show-sql: true
     hibernate:
-      ddl-auto: create-drop # Пересоздавать БД при каждом запуске
+      ddl-auto: create-drop
 management:
   endpoint:
     health:
       show-details: always
 
----
-# ===================================================================
-# ПРОФИЛЬ 'dev' (альтернативный профиль для разработки)
-# ===================================================================
-spring:
-  config:
-    activate:
-      on-profile: dev
-  datasource:
-    url: jdbc:postgresql://localhost:5432/gym_app_db_dev # Пример URL для отдельной dev БД
-    username: dev_user
-    password: dev_password
-  jpa:
-    hibernate:
-      ddl-auto: update # Обновлять схему БД
-management:
-  endpoint:
-    health:
-      show-details: always
 
 ---
-# ===================================================================
-# ПРОФИЛЬ 'stg' (для staging-окружения)
-# ===================================================================
+
 spring:
   config:
     activate:
@@ -124,16 +87,14 @@ spring:
     password: ${STG_DB_PASSWORD}
   jpa:
     hibernate:
-      ddl-auto: validate # Проверять схему, не вносить изменений
+      ddl-auto: validate
 management:
   endpoint:
     health:
-      show-details: never # Не показывать детали в проде и стейджинге
+      show-details: never
 
 ---
-# ===================================================================
-# ПРОФИЛЬ 'prod' (для production-окружения)
-# ===================================================================
+
 spring:
   config:
     activate:
@@ -144,7 +105,7 @@ spring:
     password: ${PROD_DB_PASSWORD}
   jpa:
     hibernate:
-      ddl-auto: validate # Проверять схему, не вносить изменений
+      ddl-auto: validate
 management:
   endpoint:
     health:

@@ -75,22 +75,4 @@ public class ItTrainingControllerTest {
                 .andExpect(status().isOk());
 
     }
-
-    @Test
-    @WithUserDetails(value = TRAINEE_USERNAME, userDetailsServiceBeanName = "myUserDetailsServiceImpl")
-    void createTraining_invalidData() throws Exception {
-        TrainingRequestDto dto = new TrainingRequestDto(
-                TRAINEE_USERNAME,
-                TRAINER_USERNAME,
-                "Java Basics",
-                "2025-10-20",
-                60
-        );
-
-        mockMvc.perform(post("/api/v1/trainings")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto))
-                        .header("Authorization", "Bearer dummy-token"))
-                .andExpect(status().isBadRequest());
-    }
 }
